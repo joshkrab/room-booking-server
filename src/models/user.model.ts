@@ -5,27 +5,27 @@ export class User {
   @PrimaryGeneratedColumn()
   userId: number;
 
-  @Column()
-  firstName: string;
+  // @Column()
+  // firstName: string;
+
+  // @Column()
+  // lastName: string;
 
   @Column()
-  lastName: string;
+  email: string;
 
   @Column()
-  email: boolean;
+  password: string;
 
-  @Column()
-  password: number;
+  // @Column()
+  // phoneNumber: string;
 
-  @Column()
-  phoneNumber: string;
+  // @Column()
+  // status: boolean;
 
-  @Column()
-  status: boolean;
+  // @Column()
+  // invitationId: number;
 
-  @Column()
-  invitationId: number;
-
-  @Column()
-  roles: string;
+  // @Column()
+  // roles: string;
 }
