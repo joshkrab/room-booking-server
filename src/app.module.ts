@@ -22,6 +22,7 @@ import { UsersModule } from './users/users.module';
       password: process.env.ELEFANT_PASSWORD,
       database: process.env.ELEFANT_DB,
       entities: [User, Booking, Invitation, Schedule, Room, Offece],
+      synchronize: true,
     }),
     UsersModule,
   ],
