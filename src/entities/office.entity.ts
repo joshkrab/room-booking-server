@@ -1,7 +1,7 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('offices')
-export class Offece {
+export class Office {
   @PrimaryGeneratedColumn()
   officeId: number;
 

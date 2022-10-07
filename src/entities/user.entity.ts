@@ -2,30 +2,32 @@ import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('users')
 export class User {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn({
+    comment: 'Auto inc',
+  })
   userId: number;
 
-  // @Column()
-  // firstName: string;
+  @Column({ nullable: true })
+  firstName: string;
 
-  // @Column()
-  // lastName: string;
+  @Column({ nullable: true })
+  lastName: string;
 
-  @Column()
+  @Column({ nullable: true })
   email: string;
 
-  @Column()
+  @Column({ nullable: false })
   password: string;
 
-  // @Column()
-  // phoneNumber: string;
+  @Column({ nullable: true })
+  phoneNumber: string;
 
-  // @Column()
-  // status: boolean;
+  @Column({ nullable: true })
+  status: boolean;
 
-  // @Column()
-  // invitationId: number;
+  @Column({ nullable: true })
+  invitationId: number;
 
-  // @Column()
-  // roles: string;
+  @Column({ nullable: true })
+  roles: string;
 }
