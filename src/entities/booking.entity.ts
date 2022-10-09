@@ -9,26 +9,26 @@ export class Booking {
   title: string;
 
   @Column()
-  startTime: string;
-
-  @Column()
-  endTime: string;
-
-  @Column()
   description: string;
 
-  @Column()
+  @Column({ nullable: true })
+  startTime: string;
+
+  @Column({ nullable: true })
+  endTime: string;
+
+  @Column({ nullable: true })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   dduration: string;
 
-  @Column()
+  @Column({ nullable: true })
   userId: number;
 
-  @Column()
+  @Column({ nullable: true })
   scheduleId: number;
 
-  @Column()
+  @Column({ nullable: true })
   roomId: number;
 }
