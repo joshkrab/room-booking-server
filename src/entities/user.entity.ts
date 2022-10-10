@@ -1,8 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { Invitation } from './invitation.entity';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  OneToMany,
+  BaseEntity,
+} from 'typeorm';
+import { Booking } from './booking.entity';
 
 @Entity('users')
-export class User {
+export class User extends BaseEntity {
   @PrimaryGeneratedColumn({
     comment: 'Auto inc',
   })
@@ -26,9 +32,12 @@ export class User {
   @Column({ nullable: true })
   status: boolean;
 
-  // @OneToMany(type => Invitation, project => project.student) projects: Project[])
-  // invitationId: number;
+  @Column({ nullable: true })
+  invitationId: number;
 
   @Column({ nullable: true })
   roles: string;
+
+  @OneToMany(() => Booking, (booking) => booking.userId)
+  bookings: Booking[];
 }

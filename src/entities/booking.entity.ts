@@ -1,7 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  BaseEntity,
+} from 'typeorm';
+import { User } from './user.entity';
 
 @Entity('bookings')
-export class Booking {
+export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
   bookingsId: number;
 
@@ -21,14 +28,14 @@ export class Booking {
   phoneNumber: string;
 
   @Column({ nullable: true })
-  dduration: string;
-
-  @Column({ nullable: true })
-  userId: number;
+  duration: string;
 
   @Column({ nullable: true })
   scheduleId: number;
 
   @Column({ nullable: true })
   roomId: number;
+
+  @ManyToOne(() => User, (user) => user.bookings)
+  userId: User;
 }

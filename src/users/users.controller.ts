@@ -2,10 +2,13 @@ import {
   Controller,
   Post,
   Body,
-  HttpCode,
   UsePipes,
   ValidationPipe,
+  Get,
+  Param,
+  ParseIntPipe,
 } from '@nestjs/common';
+import { User } from 'src/entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 
@@ -13,10 +16,14 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private userService: UsersService) {}
 
-  @UsePipes(ValidationPipe)
+  @Get('/:id')
+  async getUserById(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.getUserById(id);
+  }
+
   @Post()
-  @HttpCode(200)
-  async create(@Body() userDto: CreateUserDto) {
-    return await this.userService.addUser(userDto);
+  @UsePipes(ValidationPipe)
+  async create(@Body() dto: CreateUserDto): Promise<User> {
+    return await this.userService.addUser(dto);
   }
 }
