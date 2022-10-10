@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Room } from './room.entity';
 
 @Entity('offices')
 export class Office {
@@ -7,4 +8,7 @@ export class Office {
 
   @Column()
   name: string;
+
+  @OneToMany(() => Room, (room) => room.officeId)
+  rooms: Room[];
 }

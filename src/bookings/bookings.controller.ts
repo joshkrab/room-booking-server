@@ -6,6 +6,9 @@ import {
   ValidationPipe,
   HttpException,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Get,
 } from '@nestjs/common';
 import { Booking } from 'src/entities/booking.entity';
 import { UsersService } from 'src/users/users.service';
@@ -18,6 +21,11 @@ export class BookingsController {
     private bookingService: BookingsService,
     private userService: UsersService,
   ) {}
+
+  @Get('/:id')
+  async getBookingById(@Param('id', ParseIntPipe) id: number) {
+    return this.bookingService.getBookingById(id);
+  }
 
   @Post()
   @UsePipes(ValidationPipe)

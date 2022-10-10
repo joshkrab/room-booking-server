@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { User } from './user.entity';
 
 @Entity('invitations')
 export class Invitation {
@@ -11,6 +12,6 @@ export class Invitation {
   @Column()
   bookingId: number;
 
-  @Column()
-  invitedId: number;
+  @ManyToOne(() => User, (user) => user.invitions)
+  invitedId: User;
 }

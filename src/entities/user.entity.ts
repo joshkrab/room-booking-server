@@ -6,6 +6,7 @@ import {
   BaseEntity,
 } from 'typeorm';
 import { Booking } from './booking.entity';
+import { Invitation } from './invitation.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -33,11 +34,11 @@ export class User extends BaseEntity {
   status: boolean;
 
   @Column({ nullable: true })
-  invitationId: number;
-
-  @Column({ nullable: true })
   roles: string;
 
   @OneToMany(() => Booking, (booking) => booking.userId)
   bookings: Booking[];
+
+  @OneToMany(() => Invitation, (invitation) => invitation.invitedId)
+  invitions: Invitation[];
 }

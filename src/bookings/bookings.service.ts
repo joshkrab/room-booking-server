@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from 'src/entities/booking.entity';
 import { User } from 'src/entities/user.entity';
@@ -23,5 +23,16 @@ export class BookingsService {
     await user.save();
 
     return newBooking;
+  }
+
+  async getBookingById(id: number): Promise<Booking | null> {
+    const user = await this.repository.findOne({
+      where: { bookingsId: id },
+      relations: ['scheduleId'],
+    });
+    if (!user) {
+      throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
+    }
+    return user;
   }
 }

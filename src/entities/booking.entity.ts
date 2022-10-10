@@ -4,7 +4,11 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   BaseEntity,
+  OneToOne,
+  JoinColumn,
 } from 'typeorm';
+import { Room } from './room.entity';
+import { Schedule } from './schedule.entity';
 import { User } from './user.entity';
 
 @Entity('bookings')
@@ -30,12 +34,13 @@ export class Booking extends BaseEntity {
   @Column({ nullable: true })
   duration: string;
 
-  @Column({ nullable: true })
-  scheduleId: number;
-
-  @Column({ nullable: true })
-  roomId: number;
-
   @ManyToOne(() => User, (user) => user.bookings)
   userId: User;
+
+  @ManyToOne(() => Room, (room) => room.bookings)
+  roomId: Room;
+
+  @OneToOne(() => Schedule)
+  @JoinColumn()
+  scheduleId: Schedule;
 }

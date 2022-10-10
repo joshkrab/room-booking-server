@@ -1,4 +1,12 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
+import { Booking } from './booking.entity';
+import { Office } from './office.entity';
 
 @Entity('rooms')
 export class Room {
@@ -14,6 +22,9 @@ export class Room {
   @Column()
   capasity: number;
 
-  @Column()
-  officeId: number;
+  @ManyToOne(() => Office, (office) => office.rooms)
+  officeId: Office;
+
+  @OneToMany(() => Booking, (booking) => booking.roomId)
+  bookings: Booking[];
 }
