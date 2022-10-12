@@ -7,7 +7,6 @@ import { BookingDto } from './dto/booking.dto';
 
 @Injectable()
 export class BookingsService {
-  // Conect model:
   constructor(
     @InjectRepository(Booking)
     private repository: Repository<Booking>,

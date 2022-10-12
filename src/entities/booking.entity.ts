@@ -3,7 +3,6 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
-  BaseEntity,
   OneToOne,
   JoinColumn,
 } from 'typeorm';
@@ -12,7 +11,7 @@ import { Schedule } from './schedule.entity';
 import { User } from './user.entity';
 
 @Entity('bookings')
-export class Booking extends BaseEntity {
+export class Booking {
   @PrimaryGeneratedColumn()
   bookingId: number;
 

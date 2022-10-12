@@ -1,6 +1,6 @@
-import { MigrationInterface, QueryRunner } from "typeorm"
+import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class Test21665561541345 implements MigrationInterface {
+export class init1665571553152 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
     }
