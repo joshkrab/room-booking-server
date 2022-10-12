@@ -14,7 +14,7 @@ import { User } from './user.entity';
 @Entity('bookings')
 export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
-  bookingsId: number;
+  bookingId: number;
 
   @Column()
   title: string;
@@ -35,12 +35,14 @@ export class Booking extends BaseEntity {
   duration: string;
 
   @ManyToOne(() => User, (user) => user.bookings)
-  userId: User;
+  @JoinColumn({ name: 'userId_FK' })
+  userId: number;
 
   @ManyToOne(() => Room, (room) => room.bookings)
+  @JoinColumn({ name: 'roomId_FK' })
   roomId: Room;
 
   @OneToOne(() => Schedule)
-  @JoinColumn()
+  @JoinColumn({ name: 'scheduleId_FK' })
   scheduleId: Schedule;
 }

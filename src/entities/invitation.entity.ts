@@ -1,4 +1,10 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { User } from './user.entity';
 
 @Entity('invitations')
@@ -13,5 +19,6 @@ export class Invitation {
   bookingId: number;
 
   @ManyToOne(() => User, (user) => user.invitions)
+  @JoinColumn({ name: 'invitedId(FK)' })
   invitedId: User;
 }

@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   OneToMany,
+  JoinColumn,
 } from 'typeorm';
 import { Booking } from './booking.entity';
 import { Office } from './office.entity';
@@ -23,6 +24,7 @@ export class Room {
   capasity: number;
 
   @ManyToOne(() => Office, (office) => office.rooms)
+  @JoinColumn({ name: 'officeId(FK)' })
   officeId: Office;
 
   @OneToMany(() => Booking, (booking) => booking.roomId)

@@ -27,7 +27,7 @@ export class BookingsService {
 
   async getBookingById(id: number): Promise<Booking | null> {
     const user = await this.repository.findOne({
-      where: { bookingsId: id },
+      where: { bookingId: id },
       relations: ['scheduleId'],
     });
     if (!user) {
