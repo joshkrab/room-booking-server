@@ -1,16 +1,26 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
+enum Days {
+  monday = 'monday',
+  tuesday = 'tuesday',
+  wednessday = 'wednessday',
+  thursday = 'thursday',
+  friday = 'friday',
+  saturday = 'saturday',
+  sunday = 'sunday',
+}
+
 @Entity('schedules')
 export class Schedule {
   @PrimaryGeneratedColumn()
   scheduleId: number;
 
   @Column()
-  startDate: string;
+  startDate: Date;
 
   @Column()
-  endDate: string;
+  endDate: Date;
 
-  @Column()
-  days: string;
+  @Column('enum', { enum: Days })
+  days: Days;
 }

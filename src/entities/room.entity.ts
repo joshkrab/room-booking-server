@@ -21,10 +21,10 @@ export class Room {
   floor: number;
 
   @Column()
-  capasity: number;
+  capacity: number;
 
   @ManyToOne(() => Office, (office) => office.rooms)
-  @JoinColumn({ name: 'officeId(FK)' })
+  @JoinColumn({ name: 'officeId_FK' })
   officeId: Office;
 
   @OneToMany(() => Booking, (booking) => booking.roomId)

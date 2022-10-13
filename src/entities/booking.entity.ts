@@ -5,7 +5,9 @@ import {
   ManyToOne,
   OneToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
+import { Invitation } from './invitation.entity';
 import { Room } from './room.entity';
 import { Schedule } from './schedule.entity';
 import { User } from './user.entity';
@@ -22,13 +24,10 @@ export class Booking {
   description: string;
 
   @Column({ nullable: true })
-  startTime: string;
+  startTime: Date;
 
   @Column({ nullable: true })
-  endTime: string;
-
-  @Column({ nullable: true })
-  phoneNumber: string;
+  endTime: Date;
 
   @Column({ nullable: true })
   duration: string;
@@ -44,4 +43,7 @@ export class Booking {
   @OneToOne(() => Schedule)
   @JoinColumn({ name: 'scheduleId_FK' })
   scheduleId: Schedule;
+
+  @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
+  invitations: Invitation[];
 }

@@ -9,6 +9,9 @@ export class Office {
   @Column()
   name: string;
 
+  @Column()
+  address: string;
+
   @OneToMany(() => Room, (room) => room.officeId)
   rooms: Room[];
 }

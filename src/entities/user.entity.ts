@@ -8,6 +8,18 @@ import {
 import { Booking } from './booking.entity';
 import { Invitation } from './invitation.entity';
 
+enum Roles {
+  user = 'user',
+  admin = 'admin',
+  guest = 'guest',
+}
+
+enum Status {
+  pending = 'pending',
+  approved = 'approved',
+  rejected = 'rejected',
+}
+
 @Entity('users')
 export class User extends BaseEntity {
   @PrimaryGeneratedColumn({
@@ -15,30 +27,27 @@ export class User extends BaseEntity {
   })
   userId: number;
 
+  @Column()
+  email: string;
+
+  @Column()
+  password: string;
+
   @Column({ nullable: true })
   firstName: string;
 
   @Column({ nullable: true })
   lastName: string;
 
-  @Column({ nullable: true })
-  email: string;
+  @Column('enum', { enum: Status, nullable: true, default: Status.pending })
+  status: Status;
 
-  @Column({ nullable: false })
-  password: string;
-
-  @Column({ nullable: true })
-  phoneNumber: string;
-
-  @Column({ nullable: true })
-  status: boolean;
-
-  @Column({ nullable: true })
-  roles: string;
+  @Column('enum', { enum: Roles, nullable: true, default: Roles.guest })
+  roles: Roles;
 
   @OneToMany(() => Booking, (booking) => booking.userId)
   bookings: Booking[];
 
   @OneToMany(() => Invitation, (invitation) => invitation.invitedId)
-  invitions: Invitation[];
+  invitations: Invitation[];
 }
