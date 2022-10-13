@@ -33,17 +33,17 @@ export class Booking {
   duration: string;
 
   @ManyToOne(() => User, (user) => user.bookings)
-  @JoinColumn({ name: 'userId_FK' })
-  userId: number;
+  @JoinColumn({ name: 'user_FK' })
+  user: number;
 
   @ManyToOne(() => Room, (room) => room.bookings)
-  @JoinColumn({ name: 'roomId_FK' })
-  roomId: Room;
+  @JoinColumn({ name: 'room_FK' })
+  room: Room;
 
   @OneToOne(() => Schedule)
-  @JoinColumn({ name: 'scheduleId_FK' })
-  scheduleId: Schedule;
+  @JoinColumn({ name: 'schedule_FK' })
+  schedule: Schedule;
 
-  @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
+  @OneToMany(() => Invitation, (invitation) => invitation.booking)
   invitations: Invitation[];
 }

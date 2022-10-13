@@ -9,9 +9,9 @@ export class Invitation {
 
   @ManyToOne(() => Booking, (booking) => booking.invitations)
   @JoinColumn({ name: 'bookingId_FK' })
-  bookingId: Booking;
+  booking: Booking;
 
   @ManyToOne(() => User, (user) => user.invitations)
   @JoinColumn({ name: 'invitedId_FK' })
-  invitedId: User;
+  invited: User;
 }

@@ -11,13 +11,11 @@ import { Invitation } from './invitation.entity';
 enum Roles {
   user = 'user',
   admin = 'admin',
-  guest = 'guest',
 }
 
 enum Status {
   pending = 'pending',
   approved = 'approved',
-  rejected = 'rejected',
 }
 
 @Entity('users')
@@ -42,12 +40,12 @@ export class User extends BaseEntity {
   @Column('enum', { enum: Status, nullable: true, default: Status.pending })
   status: Status;
 
-  @Column('enum', { enum: Roles, nullable: true, default: Roles.guest })
-  roles: Roles;
+  @Column('enum', { enum: Roles, nullable: true, default: Roles.user })
+  role: Roles;
 
-  @OneToMany(() => Booking, (booking) => booking.userId)
+  @OneToMany(() => Booking, (booking) => booking.user)
   bookings: Booking[];
 
-  @OneToMany(() => Invitation, (invitation) => invitation.invitedId)
+  @OneToMany(() => Invitation, (invitation) => invitation.invited)
   invitations: Invitation[];
 }

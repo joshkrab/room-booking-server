@@ -24,9 +24,9 @@ export class Room {
   capacity: number;
 
   @ManyToOne(() => Office, (office) => office.rooms)
-  @JoinColumn({ name: 'officeId_FK' })
-  officeId: Office;
+  @JoinColumn({ name: 'office_FK' })
+  office: Office;
 
-  @OneToMany(() => Booking, (booking) => booking.roomId)
+  @OneToMany(() => Booking, (booking) => booking.room)
   bookings: Booking[];
 }
