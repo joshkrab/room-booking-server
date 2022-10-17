@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class Roles1665672441544 implements MigrationInterface {
-    name = 'Roles1665672441544'
+export class user1666014435045 implements MigrationInterface {
+    name = 'user1666014435045'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."users_status_enum" AS ENUM('pending', 'approved')`);
