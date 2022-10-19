@@ -7,8 +7,10 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  UseGuards
 } from '@nestjs/common';
 import { User } from 'src/entities/user.entity';
+import { JwtAuthGuard } from 'src/auth/auth.jwt-auth.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 
@@ -16,14 +18,15 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private userService: UsersService) {}
 
-  @Get('/:id')
-  async getUserById(@Param('id', ParseIntPipe) id: number) {
-    return this.userService.getUserById(id);
-  }
-
   @Post()
   @UsePipes(ValidationPipe)
   async create(@Body() dto: CreateUserDto): Promise<User> {
     return await this.userService.addUser(dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('/:id')
+  async getUserById(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.getUserById(id);
   }
 }
