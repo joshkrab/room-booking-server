@@ -6,10 +6,11 @@ import { AuthService } from './auth.service';
 import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './jwt.strategy';
+import { AdminModule } from 'src/admin/admin.module';
 
 @Module({
   controllers: [AuthController],
-  providers: [AuthService,JwtModule, JwtStrategy],
+  providers: [AuthService, JwtModule, JwtStrategy],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
@@ -19,6 +20,6 @@ import { JwtStrategy } from './jwt.strategy';
       signOptions: {
         expiresIn: '150s'
       }
-    }), UsersModule, PassportModule]
+    }), UsersModule, PassportModule, AdminModule]
 })
 export class AuthModule { }

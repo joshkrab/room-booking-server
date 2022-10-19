@@ -8,12 +8,12 @@ import {
 import { Booking } from './booking.entity';
 import { Invitation } from './invitation.entity';
 
-enum Roles {
+export enum Roles {
   user = 'user',
   admin = 'admin',
 }
 
-enum Status {
+export enum Status {
   pending = 'pending',
   approved = 'approved',
 }

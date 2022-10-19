@@ -1,8 +1,10 @@
 import { HttpException, HttpStatus, Injectable} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/entities/user.entity';
+import { raw } from 'express';
+import { Status, User } from 'src/entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
+import { SignUpUserDto } from './dto/signup-user-dto';
 // import * as bcrypt from 'bcrypt';
 
 
@@ -15,9 +17,19 @@ export class UsersService {
   ) { }
 
   // We accept dto object with type CreateUserDto
-  async addUser(dto: CreateUserDto) {
-    const user = await this.userRepository.save(dto);
-    return user;
+  async changeUser(dto: SignUpUserDto) {
+    const user = await this.userRepository.createQueryBuilder()
+    .update({
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        status: Status.approved
+    })
+    .where({
+        email: dto.email
+    })
+    .returning('*')
+    .execute()
+    return user.raw[0];
   }
 
   async getUsersByEmail(email: string) {
