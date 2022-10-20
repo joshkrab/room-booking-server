@@ -19,6 +19,10 @@ import { AuthModule } from './auth/auth.module';
       database: process.env.TYPEORM_DATABASE,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: false,
+      logging: true,
+      extra: {
+        connectionLimit: 5,
+      },
     }),
     UsersModule,
     BookingsModule,
