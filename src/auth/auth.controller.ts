@@ -4,21 +4,20 @@ import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
 import { AuthService } from './auth.service';
 
    
-@Controller('auth')
+@Controller()
 export class AuthController {
 
     constructor(private authService: AuthService) {}
 
-
     @UsePipes(ValidationPipe)
     @Post ('/signin')
-    signin(@Body() UserDto: SignInUserDto) {
-        return this.authService.signin(UserDto)
+    signin(@Body() userDto: SignInUserDto) {
+        return this.authService.signin(userDto)
     }
 
     @UsePipes(ValidationPipe)
     @Post ('/signup')
-    signup(@Body() UserDto: SignUpUserDto) {
-        return this.authService.signup(UserDto)
+    signup(@Body() userDto: SignUpUserDto) {
+        return this.authService.signup(userDto)
     }
 }

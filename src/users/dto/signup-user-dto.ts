@@ -2,7 +2,6 @@ import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
 
 export class SignUpUserDto {
   @IsNotEmpty()
-  @IsString({ message: 'Must be a string' })
   @IsEmail({}, { message: 'Not correct email' })
   readonly email: string;
 
@@ -11,7 +10,11 @@ export class SignUpUserDto {
   @Length(4, 16, { message: 'Min 4, Max 16 characters!' })
   readonly password: string;
 
+  @IsNotEmpty()
+  @IsString({ message: 'Must be a string' })
   readonly firstName: string;
 
+  @IsNotEmpty()
+  @IsString({ message: 'Must be a string' })
   readonly lastName: string;
 }

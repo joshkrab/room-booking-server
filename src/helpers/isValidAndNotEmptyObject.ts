@@ -5,10 +5,10 @@ export function isValidAndNotEmptyObject(data: any): any {
   if (!isArray(data) || data.length === 0) return false;
   for (let object of data) {
     if (
-      Object.keys(object).length !== 1 &&
+      Object.keys(object).length !== 1 ||
       !regex.test(object.email)
     )
-      return false;
+      return false
   }
   return true;
 }

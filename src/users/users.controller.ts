@@ -7,7 +7,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  UseGuards
+  UseGuards,
 } from '@nestjs/common';
 import { User } from 'src/entities/user.entity';
 import { JwtAuthGuard } from 'src/auth/auth.jwt-auth.guard';

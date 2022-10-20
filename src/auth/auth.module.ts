@@ -18,8 +18,8 @@ import { AdminModule } from 'src/admin/admin.module';
     JwtModule.register({
       secret: process.env.JWTSECRET,
       signOptions: {
-        expiresIn: '150s'
+        expiresIn: '24h'
       }
     }), UsersModule, PassportModule, AdminModule]
 })
-export class AuthModule { }
+export class AuthModule {}

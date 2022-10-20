@@ -41,11 +41,11 @@ export class AuthService {
     };
   }
 
-  async validateUser(UserDto: SignInUserDto) {
-    const user = await this.userService.getUsersByEmail(UserDto.email);
+  async validateUser(userDto: SignInUserDto) {
+    const user = await this.userService.getUsersByEmail(userDto.email);
     if (user) {
       const passwordEquals = await bcrypt.compare(
-        UserDto.password,
+        userDto.password,
         user.password,
       );
       if (user && passwordEquals) {
