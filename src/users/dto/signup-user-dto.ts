@@ -1,5 +1,4 @@
 import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
-import { Status } from 'src/entities/user.entity';
 
 export class SignUpUserDto {
   @IsNotEmpty()
@@ -15,6 +14,4 @@ export class SignUpUserDto {
   readonly firstName: string;
 
   readonly lastName: string;
-
-  readonly status: Status;
 }

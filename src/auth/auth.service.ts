@@ -4,12 +4,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { CreateUserDto } from 'src/users/dto/create-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { User } from 'src/entities/user.entity';
 import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
+import { SignInUserDto } from 'src/users/dto/signin-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -18,7 +18,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async signin(UserDto: CreateUserDto) {
+  async signin(UserDto: SignInUserDto) {
     const user = await this.validateUser(UserDto);
     return this.generateToken(user);
   }
@@ -41,7 +41,7 @@ export class AuthService {
     };
   }
 
-  async validateUser(UserDto: CreateUserDto) {
+  async validateUser(UserDto: SignInUserDto) {
     const user = await this.userService.getUsersByEmail(UserDto.email);
     if (user) {
       const passwordEquals = await bcrypt.compare(
