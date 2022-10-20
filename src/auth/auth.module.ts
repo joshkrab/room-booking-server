@@ -9,7 +9,7 @@ import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   controllers: [AuthController],
-  providers: [AuthService,JwtModule, JwtStrategy],
+  providers: [AuthService, JwtModule, JwtStrategy],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
@@ -17,8 +17,11 @@ import { JwtStrategy } from './jwt.strategy';
     JwtModule.register({
       secret: process.env.JWTSECRET,
       signOptions: {
-        expiresIn: '150s'
-      }
-    }), UsersModule, PassportModule]
+        expiresIn: '150s',
+      },
+    }),
+    UsersModule,
+    PassportModule,
+  ],
 })
-export class AuthModule { }
+export class AuthModule {}
