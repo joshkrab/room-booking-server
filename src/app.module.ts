@@ -13,6 +13,7 @@ import { AdminModule } from './admin/admin.module';
     }),
     TypeOrmModule.forRoot({
       type: 'postgres',
+      url: process.env.DATABASE_URL, // only for heroku deploy
       host: process.env.TYPEORM_HOST,
       port: Number(process.env.TYPEORM_PORT),
       username: process.env.TYPEORM_USERNAME,
@@ -20,6 +21,10 @@ import { AdminModule } from './admin/admin.module';
       database: process.env.TYPEORM_DATABASE,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: false,
+      logging: true,
+      extra: {
+        connectionLimit: 5,
+      },
     }),
     UsersModule,
     BookingsModule,
