@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
     }),
     TypeOrmModule.forRoot({
       type: 'postgres',
+      url: process.env.DATABASE_URL, // only for heroku deploy
       host: process.env.TYPEORM_HOST,
       port: Number(process.env.TYPEORM_PORT),
       username: process.env.TYPEORM_USERNAME,
@@ -23,7 +24,6 @@ import { AuthModule } from './auth/auth.module';
       extra: {
         connectionLimit: 5,
       },
-      url: process.env.DATABASE_URL, // only for heroku deploy
     }),
     UsersModule,
     BookingsModule,
