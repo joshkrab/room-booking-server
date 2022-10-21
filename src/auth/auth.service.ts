@@ -24,7 +24,8 @@ export class AuthService {
   }
 
   async signup(UserDto: SignUpUserDto) {
-    const user = await this.userService.changeUser(UserDto);
+    let user = await this.userService.getUsersByEmail(UserDto.email);
+    user = await this.userService.changeUser(UserDto);
     return this.generateToken(user);
   }
 

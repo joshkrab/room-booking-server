@@ -1,7 +1,7 @@
 import { isArray, isEmail } from 'class-validator';
 
 export function isValidAndNotEmptyObject(data: any): any {
-  const regex = new RegExp(/^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(Company.inc)$/i);
+  const regex = new RegExp(/^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(example.com)$/i);
   if (!isArray(data) || data.length === 0) return false;
   for (let object of data) {
     if (
