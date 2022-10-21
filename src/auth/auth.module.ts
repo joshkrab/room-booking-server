@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './jwt.strategy';
+import { AdminModule } from 'src/admin/admin.module';
 
 @Module({
   controllers: [AuthController],
@@ -17,11 +18,8 @@ import { JwtStrategy } from './jwt.strategy';
     JwtModule.register({
       secret: process.env.JWTSECRET,
       signOptions: {
-        expiresIn: '150s',
-      },
-    }),
-    UsersModule,
-    PassportModule,
-  ],
+        expiresIn: '24h'
+      }
+    }), UsersModule, PassportModule, AdminModule]
 })
 export class AuthModule {}

@@ -13,6 +13,7 @@ import { User } from 'src/entities/user.entity';
 import { JwtAuthGuard } from 'src/auth/auth.jwt-auth.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
+import { SignUpUserDto } from './dto/signup-user-dto';
 
 @Controller('users')
 export class UsersController {
@@ -20,8 +21,8 @@ export class UsersController {
 
   @Post()
   @UsePipes(ValidationPipe)
-  async create(@Body() dto: CreateUserDto): Promise<User> {
-    return await this.userService.addUser(dto);
+  async create(@Body() dto: SignUpUserDto): Promise<User> {
+    return await this.userService.changeUser(dto);
   }
 
   @UseGuards(JwtAuthGuard)

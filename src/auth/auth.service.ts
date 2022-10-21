@@ -4,11 +4,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { CreateUserDto } from 'src/users/dto/create-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { User } from 'src/entities/user.entity';
+import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
+import { SignInUserDto } from 'src/users/dto/signin-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -17,24 +18,14 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async signin(UserDto: CreateUserDto) {
+  async signin(UserDto: SignInUserDto) {
     const user = await this.validateUser(UserDto);
     return this.generateToken(user);
   }
 
-  async signup(UserDto: CreateUserDto) {
-    const guest = await this.userService.getUsersByEmail(UserDto.email);
-    if (guest) {
-      throw new HttpException(
-        'User with this email already exists',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-    const hashPassword = await bcrypt.hash(UserDto.password, 5);
-    const user = await this.userService.addUser({
-      ...UserDto,
-      password: hashPassword,
-    });
+  async signup(UserDto: SignUpUserDto) {
+    let user = await this.userService.getUsersByEmail(UserDto.email);
+    user = await this.userService.changeUser(UserDto);
     return this.generateToken(user);
   }
 
@@ -51,11 +42,11 @@ export class AuthService {
     };
   }
 
-  async validateUser(UserDto: CreateUserDto) {
-    const user = await this.userService.getUsersByEmail(UserDto.email);
+  async validateUser(userDto: SignInUserDto) {
+    const user = await this.userService.getUsersByEmail(userDto.email);
     if (user) {
       const passwordEquals = await bcrypt.compare(
-        UserDto.password,
+        userDto.password,
         user.password,
       );
       if (user && passwordEquals) {
