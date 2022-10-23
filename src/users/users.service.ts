@@ -32,7 +32,7 @@ export class UsersService {
   async getUsersByEmail(email: string) {
     const user = await this.userRepository.findOne({ where: { email } });
     if (!user) {
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+      return false;
     }
     return user;
   }

@@ -25,8 +25,11 @@ export class AuthService {
 
   async signup(UserDto: SignUpUserDto) {
     let user = await this.userService.getUsersByEmail(UserDto.email);
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
     user = await this.userService.changeUser(UserDto);
-    return this.generateToken(user);
+    return this.generateToken(<User>user);
   }
 
   private generateToken(user: User) {
