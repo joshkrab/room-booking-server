@@ -25,5 +25,6 @@ import { AdminModule } from 'src/admin/admin.module';
     PassportModule,
     AdminModule,
   ],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

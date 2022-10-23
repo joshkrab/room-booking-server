@@ -9,7 +9,10 @@ import {
   Param,
   ParseIntPipe,
   Get,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
+import { AuthGuardPayload } from 'src/auth/auth.guard';
 import { Booking } from 'src/entities/booking.entity';
 import { UsersService } from 'src/users/users.service';
 import { BookingsService } from './bookings.service';
@@ -27,10 +30,11 @@ export class BookingsController {
     return this.bookingService.getBookingById(id);
   }
 
+  @UseGuards(AuthGuardPayload)
   @Post()
   @UsePipes(ValidationPipe)
-  async create(@Body() dto: BookingDto): Promise<Booking> {
-    const user = await this.userService.getUserById(dto.userId);
+  async create(@Body() dto: BookingDto, @Req() req: any): Promise<Booking> {
+    const user = await this.userService.getUserById(req.user.id);
     if (user) {
       return await this.bookingService.addBooking(dto, user);
     }

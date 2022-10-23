@@ -13,10 +13,7 @@ export class BookingsService {
   ) {}
 
   async addBooking(dto: BookingDto, user: User): Promise<Booking> {
-    const newBooking = await this.repository.save({
-      title: dto.title,
-      description: dto.description,
-    });
+    const newBooking = await this.repository.save(dto);
 
     user.bookings = [newBooking, ...user.bookings];
     await user.save();

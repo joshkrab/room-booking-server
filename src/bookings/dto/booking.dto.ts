@@ -10,7 +10,4 @@ export class BookingDto {
   @IsString({ message: 'Must be a string' })
   @Length(4, 200, { message: 'Min 4, Max 200 characters!' })
   description: string;
-
-  @IsNotEmpty()
-  userId: number;
 }
