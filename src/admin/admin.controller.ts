@@ -9,13 +9,15 @@ import { AdminService } from './admin.service';
 
 @Controller('admin')
 export class AdminController {
-    constructor(private adminService: AdminService) {}
+  constructor(private adminService: AdminService) {}
 
   @Roles('admin')
   @UseGuards(RolesGuard)
   @UseGuards(JwtAuthGuard)
   @Post()
-  async create(@Body(EmailValidationPipe) dto: CreateUserDto[]): Promise<User[]> {
+  async create(
+    @Body(EmailValidationPipe) dto: CreateUserDto[],
+  ): Promise<User[]> {
     return await this.adminService.createUser(dto);
   }
 }

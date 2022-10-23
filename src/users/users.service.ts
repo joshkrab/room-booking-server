@@ -5,29 +5,27 @@ import { Repository } from 'typeorm';
 import { SignUpUserDto } from './dto/signup-user-dto';
 import * as bcrypt from 'bcrypt';
 
-
-
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private userRepository: Repository<User>,
   ) {}
 
-  // We accept dto object with type CreateUserDto
   async changeUser(dto: SignUpUserDto) {
     const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const user = await this.userRepository.createQueryBuilder()
-    .update({
+    const user = await this.userRepository
+      .createQueryBuilder()
+      .update({
         password: hashedPassword,
         firstName: dto.firstName,
         lastName: dto.lastName,
-        status: Status.approved
-    })
-    .where({
-        email: dto.email
-    })
-    .returning('*')
-    .execute()
+        status: Status.approved,
+      })
+      .where({
+        email: dto.email,
+      })
+      .returning('*')
+      .execute();
     return user.raw[0];
   }
 

@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { User } from 'src/entities/user.entity';
 import { JwtAuthGuard } from 'src/auth/auth.jwt-auth.guard';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 import { SignUpUserDto } from './dto/signup-user-dto';
 
