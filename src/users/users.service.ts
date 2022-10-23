@@ -5,8 +5,6 @@ import { Repository } from 'typeorm';
 import { SignUpUserDto } from './dto/signup-user-dto';
 import * as bcrypt from 'bcrypt';
 
-
-
 @Injectable()
 export class UsersService {
   constructor(
@@ -16,25 +14,26 @@ export class UsersService {
   // We accept dto object with type CreateUserDto
   async changeUser(dto: SignUpUserDto) {
     const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const user = await this.userRepository.createQueryBuilder()
-    .update({
+    const user = await this.userRepository
+      .createQueryBuilder()
+      .update({
         password: hashedPassword,
         firstName: dto.firstName,
         lastName: dto.lastName,
-        status: Status.approved
-    })
-    .where({
-        email: dto.email
-    })
-    .returning('*')
-    .execute()
+        status: Status.approved,
+      })
+      .where({
+        email: dto.email,
+      })
+      .returning('*')
+      .execute();
     return user.raw[0];
   }
 
   async getUsersByEmail(email: string) {
     const user = await this.userRepository.findOne({ where: { email } });
     if (!user) {
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+      return false;
     }
     return user;
   }

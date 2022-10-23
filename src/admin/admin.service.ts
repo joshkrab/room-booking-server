@@ -8,15 +8,19 @@ import { Repository } from 'typeorm';
 @Injectable()
 export class AdminService {
   constructor(
-    @InjectRepository(User) private userRepository: Repository<User>, private userService: UsersService
+    @InjectRepository(User) private userRepository: Repository<User>,
+    private userService: UsersService,
   ) {}
 
   async createUser(dto: CreateUserDto[]): Promise<User[]> {
-    for (let user of dto) {
-        const guest = await this.userService.getUsersByEmail(user.email);
-        if (guest) {
-            throw new HttpException("User with this email already exists", HttpStatus.BAD_REQUEST)
-        }
+    for (const user of dto) {
+      const guest = await this.userService.getUsersByEmail(user.email);
+      if (guest) {
+        throw new HttpException(
+          'User with this email already exists',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
     }
     return await this.userRepository.save([...dto]);
   }

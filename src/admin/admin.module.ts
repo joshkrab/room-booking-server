@@ -10,12 +10,16 @@ import { AdminService } from './admin.service';
 @Module({
   controllers: [AdminController],
   providers: [AdminService],
-  imports: [TypeOrmModule.forFeature([User]), UsersModule, JwtModule,     
-  ConfigModule.forRoot({
-    isGlobal: true,
-  }),
-  JwtModule.register({
-    secret: process.env.JWTSECRET
-  })] 
+  imports: [
+    TypeOrmModule.forFeature([User]),
+    UsersModule,
+    JwtModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    JwtModule.register({
+      secret: process.env.JWTSECRET,
+    }),
+  ],
 })
 export class AdminModule {}
