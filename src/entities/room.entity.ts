@@ -27,6 +27,6 @@ export class Room {
   @JoinColumn({ name: 'office_FK' })
   office: Office;
 
-  @OneToMany(() => Booking, (booking) => booking.room)
+  @OneToMany(() => Booking, (booking) => booking.roomId)
   bookings: Booking[];
 }

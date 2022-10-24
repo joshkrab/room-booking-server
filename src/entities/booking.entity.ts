@@ -38,7 +38,7 @@ export class Booking {
 
   @ManyToOne(() => Room, (room) => room.bookings)
   @JoinColumn({ name: 'room_FK' })
-  room: Room;
+  roomId: number;
 
   @OneToOne(() => Schedule)
   @JoinColumn({ name: 'schedule_FK' })
