@@ -13,7 +13,10 @@ export class BookingsService {
   ) {}
 
   async addBooking(dto: BookingDto, user: User): Promise<Booking> {
-    const newBooking = await this.repository.save(dto);
+    const newBooking = await this.repository.save({
+      ...dto,
+      user: user.userId,
+    });
 
     user.bookings = [newBooking, ...user.bookings];
     await user.save();
@@ -21,14 +24,25 @@ export class BookingsService {
     return newBooking;
   }
 
-  async getBookingById(id: number): Promise<Booking | null> {
-    const user = await this.repository.findOne({
-      where: { bookingId: id },
-      relations: ['scheduleId'],
+  async getBookingByUserId(id: number): Promise<Booking[] | null> {
+    const booking = await this.repository.find({
+      where: { user: id },
+      relations: ['schedule', 'invitations'],
     });
-    if (!user) {
+    if (!booking) {
       throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
     }
-    return user;
+    return booking;
+  }
+
+  async getBookingById(id: number): Promise<Booking | null> {
+    const booking = await this.repository.findOne({
+      where: { bookingId: id },
+      relations: ['schedule', 'invitations', 'user', 'roomId'],
+    });
+    if (!booking) {
+      throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
+    }
+    return booking;
   }
 }

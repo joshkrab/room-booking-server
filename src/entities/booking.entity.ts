@@ -6,6 +6,7 @@ import {
   OneToOne,
   JoinColumn,
   OneToMany,
+  BaseEntity,
 } from 'typeorm';
 import { Invitation } from './invitation.entity';
 import { Room } from './room.entity';
@@ -13,7 +14,7 @@ import { Schedule } from './schedule.entity';
 import { User } from './user.entity';
 
 @Entity('bookings')
-export class Booking {
+export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
   bookingId: number;
 
@@ -34,7 +35,7 @@ export class Booking {
 
   @ManyToOne(() => User, (user) => user.bookings)
   @JoinColumn({ name: 'user_FK' })
-  user: User;
+  user: number;
 
   @ManyToOne(() => Room, (room) => room.bookings)
   @JoinColumn({ name: 'room_FK' })
@@ -44,6 +45,6 @@ export class Booking {
   @JoinColumn({ name: 'schedule_FK' })
   schedule: Schedule;
 
-  @OneToMany(() => Invitation, (invitation) => invitation.booking)
+  @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
   invitations: Invitation[];
 }

@@ -25,6 +25,12 @@ export class BookingsController {
     private userService: UsersService,
   ) {}
 
+  @UseGuards(AuthGuardPayload)
+  @Get()
+  async getBookingByUserId(@Req() req: any) {
+    return this.bookingService.getBookingByUserId(req.user.id);
+  }
+
   @Get('/:id')
   async getBookingById(@Param('id', ParseIntPipe) id: number) {
     return this.bookingService.getBookingById(id);

@@ -8,11 +8,14 @@ import { UsersModule } from 'src/users/users.module';
 import { UsersService } from 'src/users/users.service';
 import { UsersController } from 'src/users/users.controller';
 import { JwtService } from '@nestjs/jwt';
+import { Invitation } from 'src/entities/invitation.entity';
+import { InvitationsService } from 'src/invitations/invitations.service';
+import { InvitationsController } from 'src/invitations/invitations.controller';
 
 @Module({
-  providers: [BookingsService, UsersService, JwtService],
-  controllers: [BookingsController, UsersController],
-  imports: [TypeOrmModule.forFeature([Booking, User]), UsersModule],
+  providers: [BookingsService, UsersService, InvitationsService, JwtService],
+  controllers: [BookingsController, UsersController, InvitationsController],
+  imports: [TypeOrmModule.forFeature([Booking, User, Invitation]), UsersModule],
   exports: [BookingsService],
 })
 export class BookingsModule {}

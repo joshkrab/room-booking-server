@@ -46,6 +46,6 @@ export class User extends BaseEntity {
   @OneToMany(() => Booking, (booking) => booking.user)
   bookings: Booking[];
 
-  @OneToMany(() => Invitation, (invitation) => invitation.invited)
+  @OneToMany(() => Invitation, (invitation) => invitation.userId)
   invitations: Invitation[];
 }
