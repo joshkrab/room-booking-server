@@ -36,7 +36,7 @@ export class Booking extends BaseEntity {
   creatorId: number;
 
   @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
-  invitedIds: number[];
+  invitedIds: Invitation;
 
   @ManyToOne(() => Room, (room) => room.bookings)
   @JoinColumn({ name: 'room_FK' })

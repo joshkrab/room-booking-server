@@ -12,7 +12,7 @@ export class BookingsService {
     @InjectRepository(Booking)
     private repository: Repository<Booking>,
     @InjectRepository(Invitation)
-    private invitationRepository: Repository<Invitation>,
+    private inviteRepository: Repository<Invitation>,
   ) {}
 
   async addBooking(dto: oneBookingDto, user: User): Promise<Booking> {
@@ -21,24 +21,30 @@ export class BookingsService {
       creatorId: user.userId,
     });
 
-    user.bookings = [newBooking, ...user.bookings];
-    await user.save();
+    await this.inviteRepository.save({
+      bookingId: newBooking.bookingId,
+      userId: newBooking.creatorId,
+    });
+
+    // console.log(newBooking);
+
+    // user.bookings = [newBooking, ...user.bookings];
+    // await user.save();
 
     return newBooking;
   }
 
   async getBookingByUserId(id: number): Promise<any> {
-    const bookings = await this.repository.find({
-      where: { creatorId: id },
-      relations: ['invitedIds', 'roomId'],
-    });
-    const invitations = await this.invitationRepository.find({
+    const invitation = await this.inviteRepository.find({
       where: { userId: id },
+      relations: ['bookingId'],
     });
+    if (!invitation) {
+      throw new HttpException('Bookings not found', HttpStatus.NOT_FOUND);
+    }
 
     return {
-      bookings: bookings,
-      invitations: invitations,
+      bookings: invitation,
     };
   }
 

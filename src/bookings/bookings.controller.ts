@@ -26,8 +26,8 @@ export class BookingsController {
   ) {}
 
   @UseGuards(AuthGuardPayload)
-  @Get()
-  async getBookingByUserId(@Req() req: any) {
+  @Get('own')
+  async getBookingByUserId(@Req() req: any): Promise<Booking[]> {
     return this.bookingService.getBookingByUserId(req.user.id);
   }
 
