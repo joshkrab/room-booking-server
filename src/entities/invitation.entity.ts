@@ -7,7 +7,7 @@ export class Invitation {
   @PrimaryGeneratedColumn()
   invitationId: number;
 
-  @ManyToOne(() => Booking, (booking) => booking.invitations)
+  @ManyToOne(() => Booking, (booking) => booking.invitedIds)
   @JoinColumn({ name: 'bookingId_FK' })
   bookingId: number;
 

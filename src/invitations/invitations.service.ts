@@ -18,7 +18,7 @@ export class InvitationsService {
   ): Promise<Invitation> {
     const newInvitation = await this.repository.save(dto);
 
-    booking.invitations = [newInvitation, ...booking.invitations];
+    booking.invitedIds = [newInvitation.userId, ...booking.invitedIds];
     await booking.save();
 
     return newInvitation;

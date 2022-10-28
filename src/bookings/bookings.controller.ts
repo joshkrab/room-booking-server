@@ -16,9 +16,9 @@ import { AuthGuardPayload } from 'src/auth/auth.guard';
 import { Booking } from 'src/entities/booking.entity';
 import { UsersService } from 'src/users/users.service';
 import { BookingsService } from './bookings.service';
-import { BookingDto } from './dto/booking.dto';
+import { oneBookingDto } from './dto/createOneBooking.dto';
 
-@Controller('booking')
+@Controller('bookings')
 export class BookingsController {
   constructor(
     private bookingService: BookingsService,
@@ -37,9 +37,9 @@ export class BookingsController {
   }
 
   @UseGuards(AuthGuardPayload)
-  @Post()
+  @Post('one-time')
   @UsePipes(ValidationPipe)
-  async create(@Body() dto: BookingDto, @Req() req: any): Promise<Booking> {
+  async create(@Body() dto: oneBookingDto, @Req() req: any): Promise<Booking> {
     const user = await this.userService.getUserById(req.user.id);
     if (user) {
       return await this.bookingService.addBooking(dto, user);
