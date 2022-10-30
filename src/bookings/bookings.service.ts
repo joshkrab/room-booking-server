@@ -18,7 +18,8 @@ export class BookingsService {
   async addBooking(dto: oneBookingDto, user: User): Promise<Booking> {
     const newBooking = await this.repository.save({
       ...dto,
-      creatorId: user.userId,
+      creatorId_FK: user.userId,
+      room_FK: dto.roomId,
     });
 
     await this.inviteRepository.save({
@@ -26,26 +27,38 @@ export class BookingsService {
       userId: newBooking.creatorId,
     });
 
-    // console.log(newBooking);
-
-    // user.bookings = [newBooking, ...user.bookings];
-    // await user.save();
-
     return newBooking;
   }
 
-  async getBookingByUserId(id: number): Promise<any> {
-    const invitation = await this.inviteRepository.find({
-      where: { userId: id },
-      relations: ['bookingId'],
-    });
-    if (!invitation) {
-      throw new HttpException('Bookings not found', HttpStatus.NOT_FOUND);
-    }
+  async getBookingsByUserId(
+    id: number,
+    page: number,
+    limit: number,
+  ): Promise<Booking[]> {
+    const query = await this.repository
+      .createQueryBuilder('bookings')
+      .select([
+        'bookings.bookingId',
+        'bookings.title',
+        'bookings.description',
+        'bookings.startDateTime',
+        'bookings.endDateTime',
+        'bookings.isRecurring',
+        'bookings.creatorId_FK',
+        'bookings.room_FK',
+      ])
+      .innerJoin(
+        'invitations',
+        'invitations',
+        'invitations.bookingId_FK = bookings.bookingId',
+      )
+      .where(`invitations.invitedId_FK = ${id}`)
+      .orderBy('bookings.startDateTime')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getMany();
 
-    return {
-      bookings: invitation,
-    };
+    return query;
   }
 
   async getBookingById(id: number): Promise<Booking | null> {

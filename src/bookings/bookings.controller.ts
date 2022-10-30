@@ -11,12 +11,20 @@ import {
   Get,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { AuthGuardPayload } from 'src/auth/auth.guard';
 import { Booking } from 'src/entities/booking.entity';
 import { UsersService } from 'src/users/users.service';
 import { BookingsService } from './bookings.service';
 import { oneBookingDto } from './dto/createOneBooking.dto';
+
+interface GetUserBookings {
+  bookings: Booking[];
+  page: number;
+  limit: number;
+  totalCount: number;
+}
 
 @Controller('bookings')
 export class BookingsController {
@@ -27,8 +35,28 @@ export class BookingsController {
 
   @UseGuards(AuthGuardPayload)
   @Get('own')
-  async getBookingByUserId(@Req() req: any): Promise<Booking[]> {
-    return this.bookingService.getBookingByUserId(req.user.id);
+  async getBookingsByUserId(
+    @Req() req: any,
+    @Query('page', ParseIntPipe) page: number,
+    @Query('limit', ParseIntPipe) limit: number,
+  ): Promise<GetUserBookings> {
+    const bookings = await this.bookingService.getBookingsByUserId(
+      req.user.id,
+      page,
+      limit,
+    );
+    const totalCount = await this.bookingService.getBookingsByUserId(
+      req.user.id,
+      1,
+      0,
+    );
+
+    return {
+      bookings: bookings,
+      page: page,
+      limit: limit,
+      totalCount: totalCount.length,
+    };
   }
 
   @Get('/:id')
