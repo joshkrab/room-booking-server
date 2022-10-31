@@ -4,7 +4,8 @@ import { Booking } from 'src/entities/booking.entity';
 import { Invitation } from 'src/entities/invitation.entity';
 import { User } from 'src/entities/user.entity';
 import { Repository } from 'typeorm';
-import { oneBookingDto } from './dto/createOneBooking.dto';
+import { OneBookingDto } from './dto/createOneBooking.dto';
+import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 
 @Injectable()
 export class BookingsService {
@@ -15,7 +16,7 @@ export class BookingsService {
     private inviteRepository: Repository<Invitation>,
   ) {}
 
-  async addBooking(dto: oneBookingDto, user: User): Promise<Booking> {
+  async addBooking(dto: OneBookingDto, user: User): Promise<Booking> {
     const newBooking = await this.repository.save({
       ...dto,
       creatorId_FK: user.userId,
@@ -28,6 +29,25 @@ export class BookingsService {
     });
 
     return newBooking;
+  }
+
+  async addBookings(dto: RecurringBookingDto): Promise<any> {
+    return dto;
+  }
+
+  async getBookingsByDate(
+    roomId: number,
+    startDate: string,
+    endDate: string,
+  ): Promise<Booking[]> {
+    const query = await this.repository
+      .createQueryBuilder('bookings')
+      .where(`bookings.startDateTime >= ${startDate}`)
+      .andWhere(`bookings.startDateTime <= ${endDate}`)
+      .andWhere(`bookings.room_FK = ${roomId}`)
+      .getMany();
+
+    return query;
   }
 
   async getBookingsByUserId(
