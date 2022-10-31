@@ -6,6 +6,10 @@ import { User } from 'src/entities/user.entity';
 import { Repository } from 'typeorm';
 import { OneBookingDto } from './dto/createOneBooking.dto';
 import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
+import * as Moment from 'moment';
+import { extendMoment } from 'moment-range';
+
+const moment = extendMoment(Moment);
 
 @Injectable()
 export class BookingsService {
@@ -32,6 +36,24 @@ export class BookingsService {
   }
 
   async addBookings(dto: RecurringBookingDto): Promise<any> {
+    const endDay = new Date(dto.endDate);
+    endDay.setDate(endDay.getDate() + 1);
+    const range = moment.range(new Date(dto.startDate), new Date(endDay));
+
+    const days = Array.from(range.by('days')).map((d) =>
+      d.format('YYYY-MM-DD'),
+    );
+
+    console.log(days);
+    console.log(new Date(days[1]).getDay());
+    console.log(
+      new Date(days[1]).toLocaleString('en-US', {
+        timeZone: 'Europe/Kiev',
+      }),
+    );
+    console.log(new Date(Date.now()).toLocaleString('en-GB'));
+    console.log(new Date(Date.now()).toISOString());
+    console.log(new Date(Date.now()).toUTCString());
     return dto;
   }
 
