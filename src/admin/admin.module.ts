@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from 'src/entities/user.entity';
+import { MailModule } from 'src/mail/mail.module';
 import { UsersModule } from 'src/users/users.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
@@ -13,13 +14,13 @@ import { AdminService } from './admin.service';
   imports: [
     TypeOrmModule.forFeature([User]),
     UsersModule,
-    JwtModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),
     JwtModule.register({
       secret: process.env.JWTSECRET,
     }),
+    MailModule,
   ],
 })
 export class AdminModule {}

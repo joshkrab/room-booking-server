@@ -6,6 +6,7 @@ import { BookingsModule } from './bookings/bookings.module';
 import { AuthModule } from './auth/auth.module';
 import { AdminModule } from './admin/admin.module';
 import { InvitationsModule } from './invitations/invitations.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { InvitationsModule } from './invitations/invitations.module';
     AuthModule,
     AdminModule,
     InvitationsModule,
+    MailModule,
   ],
   controllers: [],
   providers: [],
