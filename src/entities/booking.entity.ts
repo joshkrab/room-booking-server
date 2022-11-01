@@ -3,17 +3,16 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
-  OneToOne,
   JoinColumn,
   OneToMany,
+  BaseEntity,
 } from 'typeorm';
 import { Invitation } from './invitation.entity';
 import { Room } from './room.entity';
-import { Schedule } from './schedule.entity';
 import { User } from './user.entity';
 
 @Entity('bookings')
-export class Booking {
+export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
   bookingId: number;
 
@@ -23,27 +22,23 @@ export class Booking {
   @Column()
   description: string;
 
-  @Column({ nullable: true })
-  startTime: Date;
+  @Column()
+  startDateTime: Date;
 
-  @Column({ nullable: true })
-  endTime: Date;
+  @Column()
+  endDateTime: Date;
 
-  @Column({ nullable: true })
-  duration: string;
+  @Column('boolean', { default: false })
+  isRecurring: boolean;
 
   @ManyToOne(() => User, (user) => user.bookings)
-  @JoinColumn({ name: 'user_FK' })
-  user: number;
+  @JoinColumn({ name: 'creatorId_FK' })
+  creatorId: number;
+
+  @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
+  invitedIds: number[];
 
   @ManyToOne(() => Room, (room) => room.bookings)
   @JoinColumn({ name: 'room_FK' })
-  room: Room;
-
-  @OneToOne(() => Schedule)
-  @JoinColumn({ name: 'schedule_FK' })
-  schedule: Schedule;
-
-  @OneToMany(() => Invitation, (invitation) => invitation.booking)
-  invitations: Invitation[];
+  roomId: number;
 }
