@@ -37,23 +37,37 @@ export class BookingsService {
     return newBooking;
   }
 
-  async addBookings(dto: RecurringBookingDto): Promise<any> {
-    const startDay = dayjs.utc(dto.startDate).utcOffset(3, true).format();
-    const endDay = dayjs
-      .utc(dto.endDate)
-      .add(1, 'day')
-      .utcOffset(3, true)
-      .format();
-    const range = moment.range(new Date(startDay), new Date(endDay));
+  async addBookings(dto: RecurringBookingDto, user: User): Promise<any> {
+    const startDay = moment(dto.startDate, 'YYYY-MM-DD');
+    const endDate = moment(dto.endDate, 'YYYY-MM-DD');
+
+    const range = moment.range(startDay, endDate);
+    console.log(range);
 
     const days = Array.from(range.by('days')).map((d) =>
       d.format('YYYY-MM-DD'),
     );
-
+    if (!days.length) {
+      throw new HttpException(`${range}`, HttpStatus.BAD_REQUEST);
+    }
     console.log(days);
-    console.log(new Date(days[0]).getDay());
+    let result: Booking[] = [];
 
-    return dto;
+    for (const day of days) {
+      if (dto.daysOfWeek.includes(new Date(day).getDay())) {
+        const oneBooking: OneBookingDto = {
+          title: dto.title,
+          description: dto.description,
+          roomId: dto.roomId,
+          startDateTime: `${day}T${dto.startTime}`,
+          endDateTime: `${day}T${dto.endTime}`,
+        };
+
+        const booking = await this.addBooking(oneBooking, user);
+        result = [...result, booking];
+      }
+    }
+    return result;
   }
 
   async getBookingsByDate(

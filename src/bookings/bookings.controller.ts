@@ -112,7 +112,14 @@ export class BookingsController {
   @UseGuards(AuthGuardPayload)
   @Post('recurring')
   @UsePipes(ValidationPipe)
-  async createRecurring(@Body() dto: RecurringBookingDto): Promise<any> {
-    return await this.bookingService.addBookings(dto);
+  async createRecurring(
+    @Body() dto: RecurringBookingDto,
+    @Req() req: any,
+  ): Promise<any> {
+    const user = await this.userService.getUserById(req.user.id);
+    if (user) {
+      return await this.bookingService.addBookings(dto, user);
+    }
+    throw new HttpException('User not found', HttpStatus.NOT_FOUND);
   }
 }

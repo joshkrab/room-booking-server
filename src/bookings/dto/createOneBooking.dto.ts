@@ -16,8 +16,8 @@ export class OneBookingDto {
   roomId: number;
 
   @IsNotEmpty()
-  startDateTime: Date;
+  startDateTime: string;
 
   @IsNotEmpty()
-  endDateTime: Date;
+  endDateTime: string;
 }
