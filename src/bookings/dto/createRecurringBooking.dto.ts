@@ -37,10 +37,10 @@ export class RecurringBookingDto {
   roomId: number;
 
   @IsNotEmpty()
-  startDate: Date;
+  startDate: string;
 
   @IsNotEmpty()
-  endDate: Date;
+  endDate: string;
 
   @IsNotEmpty()
   startTime: string;
@@ -54,6 +54,9 @@ export class RecurringBookingDto {
   @ArrayMaxSize(7)
   @ArrayUnique()
   @IsNumber({}, { each: true })
-  @IsEnum(Days, { each: true })
+  @IsEnum(Days, {
+    each: true,
+    message: `Each value in daysOfWeek must be a valid: [0,1,2,3,4,5,6]`,
+  })
   daysOfWeek: Days[];
 }

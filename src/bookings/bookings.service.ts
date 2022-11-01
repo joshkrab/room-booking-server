@@ -8,9 +8,7 @@ import { OneBookingDto } from './dto/createOneBooking.dto';
 import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import * as Moment from 'moment';
 import { extendMoment } from 'moment-range';
-import * as dayjs from 'dayjs';
-import * as utc from 'dayjs/plugin/utc';
-dayjs.extend(utc);
+
 const moment = extendMoment(Moment);
 
 @Injectable()
@@ -31,7 +29,7 @@ export class BookingsService {
 
     await this.inviteRepository.save({
       bookingId: newBooking.bookingId,
-      userId: newBooking.creatorId,
+      userId: newBooking.creatorId_FK,
     });
 
     return newBooking;
@@ -42,7 +40,7 @@ export class BookingsService {
     const endDate = moment(dto.endDate, 'YYYY-MM-DD');
 
     const range = moment.range(startDay, endDate);
-    console.log(range);
+    console.log(user);
 
     const days = Array.from(range.by('days')).map((d) =>
       d.format('YYYY-MM-DD'),
