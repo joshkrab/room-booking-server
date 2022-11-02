@@ -28,7 +28,7 @@ export class AuthGuardPayload implements CanActivate {
       const user = this.jwtService.verify(token, {
         secret: process.env.JWTSECRET,
       });
-      //console.log(user);
+
       req.user = user;
 
       return true;

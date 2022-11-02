@@ -1,6 +1,6 @@
 import { IsInt, IsNotEmpty, IsString, Length } from 'class-validator';
 
-export class OneBookingDto {
+export class BookingDto {
   @IsNotEmpty()
   @IsString({ message: 'Must be a string' })
   @Length(4, 40, { message: 'Min 4, Max 40 characters!' })
@@ -20,4 +20,6 @@ export class OneBookingDto {
 
   @IsNotEmpty()
   endDateTime: string;
+
+  isRecurring: boolean;
 }
