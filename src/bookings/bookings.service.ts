@@ -17,7 +17,7 @@ const moment = extendMoment(Moment);
 export class BookingsService {
   constructor(
     @InjectRepository(Booking)
-    private repository: Repository<Booking>,
+    private bookingRepository: Repository<Booking>,
     @InjectRepository(Invitation)
     private inviteRepository: Repository<Invitation>,
     private userService: UsersService,
@@ -30,7 +30,7 @@ export class BookingsService {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
 
-    const newBooking = await this.repository.save({
+    const newBooking = await this.bookingRepository.save({
       ...dto,
       creatorId_FK: user.userId,
       room_FK: dto.roomId,
@@ -47,7 +47,7 @@ export class BookingsService {
   async addRecurringBooking(
     dto: RecurringBookingDto,
     id: number,
-  ): Promise<any> {
+  ): Promise<Booking[]> {
     const user = await this.userService.getUserById(id);
 
     if (!user) {
@@ -66,24 +66,27 @@ export class BookingsService {
       throw new HttpException(`${range}`, HttpStatus.BAD_REQUEST);
     }
 
-    let result: Booking[] = [];
+    const bookings = [];
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
-        const oneBooking: BookingDto = {
+        const booking = this.bookingRepository.create({
           title: dto.title,
           description: dto.description,
           roomId: dto.roomId,
           startDateTime: `${day}T${dto.startTime}`,
           endDateTime: `${day}T${dto.endTime}`,
           isRecurring: true,
-        };
+          creatorId_FK: id,
+          room_FK: dto.roomId,
+        });
 
-        const booking = await this.addBooking(oneBooking, id);
-        result = [...result, booking];
+        bookings.push(booking);
       }
     }
-    return result;
+
+    await this.bookingRepository.save(bookings);
+    return bookings;
   }
 
   async getBookingsByDate(
@@ -91,11 +94,11 @@ export class BookingsService {
     startDate: string,
     endDate: string,
   ): Promise<DatePeriodBookingsDto> {
-    const query = await this.repository
+    const query = await this.bookingRepository
       .createQueryBuilder('bookings')
-      .where('bookings.startDateTime >= ' + startDate)
-      .andWhere('bookings.startDateTime <= ' + endDate)
-      .andWhere('bookings.room_FK = ' + roomId)
+      .where('bookings.startDateTime >= :start', { start: startDate })
+      .andWhere('bookings.startDateTime <= :end', { end: endDate })
+      .andWhere('bookings.room_FK = :room', { room: roomId })
       .getMany();
 
     return {
@@ -112,7 +115,7 @@ export class BookingsService {
     page: number,
     limit: number,
   ): Promise<UserBookingsDto> {
-    const query = await this.repository
+    const query = await this.bookingRepository
       .createQueryBuilder('bookings')
       .select([
         'bookings.bookingId',
@@ -129,13 +132,13 @@ export class BookingsService {
         'invitations',
         'invitations.bookingId_FK = bookings.bookingId',
       )
-      .where('invitations.invitedId_FK = ' + id)
+      .where('invitations.invitedId_FK = :id', { id: id })
       .orderBy('bookings.startDateTime')
       .skip((page - 1) * limit)
       .take(limit)
       .getMany();
 
-    const totalCount = await this.repository
+    const totalCount = await this.bookingRepository
       .createQueryBuilder('bookings')
       .select([
         'bookings.bookingId',
@@ -152,8 +155,7 @@ export class BookingsService {
         'invitations',
         'invitations.bookingId_FK = bookings.bookingId',
       )
-      .where('invitations.invitedId_FK = ' + id)
-      .orderBy('bookings.startDateTime')
+      .where('invitations.invitedId_FK = :id', { id: id })
       .getCount();
 
     return {
@@ -165,7 +167,7 @@ export class BookingsService {
   }
 
   async getBookingById(id: number): Promise<Booking | null> {
-    const booking = await this.repository.findOne({
+    const booking = await this.bookingRepository.findOne({
       where: { bookingId: id },
       relations: ['invitedIds', 'creatorId', 'roomId'],
     });
