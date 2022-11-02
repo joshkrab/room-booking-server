@@ -4,31 +4,56 @@ import {
   Body,
   UsePipes,
   ValidationPipe,
-  HttpException,
-  HttpStatus,
   Param,
   ParseIntPipe,
   Get,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { AuthGuardPayload } from 'src/auth/auth.guard';
 import { Booking } from 'src/entities/booking.entity';
-import { UsersService } from 'src/users/users.service';
 import { BookingsService } from './bookings.service';
-import { oneBookingDto } from './dto/createOneBooking.dto';
+import { BookingDto } from './dto/createBooking.dto';
+import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
+import { Request } from 'express';
+import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
+import { UserBookingsDto } from './dto/userBookings.dto';
+
+export interface UserRequest extends Request {
+  user: any;
+}
 
 @Controller('bookings')
 export class BookingsController {
-  constructor(
-    private bookingService: BookingsService,
-    private userService: UsersService,
-  ) {}
+  constructor(private bookingService: BookingsService) {}
 
   @UseGuards(AuthGuardPayload)
   @Get()
-  async getBookingByUserId(@Req() req: any) {
-    return this.bookingService.getBookingByUserId(req.user.id);
+  async getBookingsByDate(
+    @Query('roomId', ParseIntPipe) roomId: number,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+  ): Promise<DatePeriodBookingsDto> {
+    return await this.bookingService.getBookingsByDate(
+      roomId,
+      startDate,
+      endDate,
+    );
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Get('own')
+  async getBookingsByUserId(
+    @Req() req: UserRequest,
+    @Query('page', ParseIntPipe) page: number,
+    @Query('limit', ParseIntPipe) limit: number,
+  ): Promise<UserBookingsDto> {
+    return await this.bookingService.getBookingsByUserId(
+      req.user.id,
+      page,
+      limit,
+    );
   }
 
   @Get('/:id')
@@ -39,11 +64,20 @@ export class BookingsController {
   @UseGuards(AuthGuardPayload)
   @Post('one-time')
   @UsePipes(ValidationPipe)
-  async create(@Body() dto: oneBookingDto, @Req() req: any): Promise<Booking> {
-    const user = await this.userService.getUserById(req.user.id);
-    if (user) {
-      return await this.bookingService.addBooking(dto, user);
-    }
-    throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+  async createOne(
+    @Body() dto: BookingDto,
+    @Req() req: UserRequest,
+  ): Promise<Booking> {
+    return await this.bookingService.addBooking(dto, req.user.id);
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Post('recurring')
+  @UsePipes(ValidationPipe)
+  async addRecurringBooking(
+    @Body() dto: RecurringBookingDto,
+    @Req() req: UserRequest,
+  ): Promise<any> {
+    return await this.bookingService.addRecurringBooking(dto, req.user.id);
   }
 }

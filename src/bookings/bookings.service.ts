@@ -2,48 +2,172 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from 'src/entities/booking.entity';
 import { Invitation } from 'src/entities/invitation.entity';
-import { User } from 'src/entities/user.entity';
 import { Repository } from 'typeorm';
-import { oneBookingDto } from './dto/createOneBooking.dto';
+import { BookingDto } from './dto/createBooking.dto';
+import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
+import * as Moment from 'moment';
+import { extendMoment } from 'moment-range';
+import { UsersService } from 'src/users/users.service';
+import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
+import { UserBookingsDto } from './dto/userBookings.dto';
+
+const moment = extendMoment(Moment);
 
 @Injectable()
 export class BookingsService {
   constructor(
     @InjectRepository(Booking)
-    private repository: Repository<Booking>,
+    private bookingRepository: Repository<Booking>,
     @InjectRepository(Invitation)
-    private invitationRepository: Repository<Invitation>,
+    private inviteRepository: Repository<Invitation>,
+    private userService: UsersService,
   ) {}
 
-  async addBooking(dto: oneBookingDto, user: User): Promise<Booking> {
-    const newBooking = await this.repository.save({
+  async addBooking(dto: BookingDto, id: number): Promise<Booking> {
+    const user = await this.userService.getUserById(id);
+
+    if (!user) {
+      throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    const newBooking = await this.bookingRepository.save({
       ...dto,
-      creatorId: user.userId,
+      creatorId_FK: user.userId,
+      room_FK: dto.roomId,
     });
 
-    user.bookings = [newBooking, ...user.bookings];
-    await user.save();
+    await this.inviteRepository.save({
+      bookingId: newBooking.bookingId,
+      userId: newBooking.creatorId_FK,
+    });
 
     return newBooking;
   }
 
-  async getBookingByUserId(id: number): Promise<any> {
-    const bookings = await this.repository.find({
-      where: { creatorId: id },
-      relations: ['invitedIds', 'roomId'],
-    });
-    const invitations = await this.invitationRepository.find({
-      where: { userId: id },
-    });
+  async addRecurringBooking(
+    dto: RecurringBookingDto,
+    id: number,
+  ): Promise<Booking[]> {
+    const user = await this.userService.getUserById(id);
+
+    if (!user) {
+      throw new HttpException('User ID not found', HttpStatus.FORBIDDEN);
+    }
+
+    const startDay = moment(dto.startDate, 'YYYY-MM-DD');
+    const endDate = moment(dto.endDate, 'YYYY-MM-DD');
+
+    const range = moment.range(startDay, endDate);
+
+    const days = Array.from(range.by('days')).map((d) =>
+      d.format('YYYY-MM-DD'),
+    );
+    if (!days.length) {
+      throw new HttpException(`${range}`, HttpStatus.BAD_REQUEST);
+    }
+
+    const bookings = [];
+
+    for (const day of days) {
+      if (dto.daysOfWeek.includes(new Date(day).getDay())) {
+        const booking = this.bookingRepository.create({
+          title: dto.title,
+          description: dto.description,
+          roomId: dto.roomId,
+          startDateTime: `${day}T${dto.startTime}`,
+          endDateTime: `${day}T${dto.endTime}`,
+          isRecurring: true,
+          creatorId_FK: id,
+          room_FK: dto.roomId,
+        });
+
+        bookings.push(booking);
+      }
+    }
+
+    await this.bookingRepository.save(bookings);
+    return bookings;
+  }
+
+  async getBookingsByDate(
+    roomId: number,
+    startDate: string,
+    endDate: string,
+  ): Promise<DatePeriodBookingsDto> {
+    const query = await this.bookingRepository
+      .createQueryBuilder('bookings')
+      .where('bookings.startDateTime >= :start', { start: startDate })
+      .andWhere('bookings.startDateTime <= :end', { end: endDate })
+      .andWhere('bookings.room_FK = :room', { room: roomId })
+      .getMany();
 
     return {
-      bookings: bookings,
-      invitations: invitations,
+      period: {
+        startDate: startDate,
+        endDate: endDate,
+      },
+      bookings: query,
+    };
+  }
+
+  async getBookingsByUserId(
+    id: number,
+    page: number,
+    limit: number,
+  ): Promise<UserBookingsDto> {
+    const query = await this.bookingRepository
+      .createQueryBuilder('bookings')
+      .select([
+        'bookings.bookingId',
+        'bookings.title',
+        'bookings.description',
+        'bookings.startDateTime',
+        'bookings.endDateTime',
+        'bookings.isRecurring',
+        'bookings.creatorId_FK',
+        'bookings.room_FK',
+      ])
+      .innerJoin(
+        'invitations',
+        'invitations',
+        'invitations.bookingId_FK = bookings.bookingId',
+      )
+      .where('invitations.invitedId_FK = :id', { id: id })
+      .orderBy('bookings.startDateTime')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getMany();
+
+    const totalCount = await this.bookingRepository
+      .createQueryBuilder('bookings')
+      .select([
+        'bookings.bookingId',
+        'bookings.title',
+        'bookings.description',
+        'bookings.startDateTime',
+        'bookings.endDateTime',
+        'bookings.isRecurring',
+        'bookings.creatorId_FK',
+        'bookings.room_FK',
+      ])
+      .innerJoin(
+        'invitations',
+        'invitations',
+        'invitations.bookingId_FK = bookings.bookingId',
+      )
+      .where('invitations.invitedId_FK = :id', { id: id })
+      .getCount();
+
+    return {
+      bookings: query,
+      page: page,
+      limit: limit,
+      totalCount: totalCount,
     };
   }
 
   async getBookingById(id: number): Promise<Booking | null> {
-    const booking = await this.repository.findOne({
+    const booking = await this.bookingRepository.findOne({
       where: { bookingId: id },
       relations: ['invitedIds', 'creatorId', 'roomId'],
     });

@@ -5,12 +5,13 @@ import {
   ManyToOne,
   OneToMany,
   JoinColumn,
+  BaseEntity,
 } from 'typeorm';
 import { Booking } from './booking.entity';
 import { Office } from './office.entity';
 
 @Entity('rooms')
-export class Room {
+export class Room extends BaseEntity {
   @PrimaryGeneratedColumn()
   roomId: number;
 

@@ -23,7 +23,7 @@ export class InvitationsController {
   async create(@Body() dto: InvitationDto): Promise<any> {
     const booking = await this.bookingService.getBookingById(dto.bookingId);
     if (booking) {
-      return await this.invitationService.addInvitation(dto, booking);
+      return await this.invitationService.addInvitation(dto);
     }
     throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
   }

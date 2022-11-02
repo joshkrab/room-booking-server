@@ -10,16 +10,12 @@ export class InvitationsService {
   constructor(
     @InjectRepository(Invitation)
     private repository: Repository<Invitation>,
+    @InjectRepository(Booking)
+    private bookingRepository: Repository<Booking>,
   ) {}
 
-  async addInvitation(
-    dto: InvitationDto,
-    booking: Booking,
-  ): Promise<Invitation> {
+  async addInvitation(dto: InvitationDto): Promise<Invitation> {
     const newInvitation = await this.repository.save(dto);
-
-    booking.invitedIds = [newInvitation.userId, ...booking.invitedIds];
-    await booking.save();
 
     return newInvitation;
   }

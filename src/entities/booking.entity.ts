@@ -31,14 +31,18 @@ export class Booking extends BaseEntity {
   @Column('boolean', { default: false })
   isRecurring: boolean;
 
+  @Column('int', { nullable: true })
+  creatorId_FK: number;
   @ManyToOne(() => User, (user) => user.bookings)
   @JoinColumn({ name: 'creatorId_FK' })
   creatorId: number;
 
   @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
-  invitedIds: number[];
+  invitedIds: Invitation;
 
-  @ManyToOne(() => Room, (room) => room.bookings)
+  @Column('int', { nullable: true })
+  room_FK: number;
+  @ManyToOne(() => Room, (room) => room.bookings, { eager: true })
   @JoinColumn({ name: 'room_FK' })
   roomId: number;
 }
