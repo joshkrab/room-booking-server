@@ -35,11 +35,7 @@ export class BookingsController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<DatePeriodBookingsDto> {
-    return await this.bookingService.getBookingsByDate(
-      roomId,
-      startDate,
-      endDate,
-    );
+    return this.bookingService.getBookingsByDate(roomId, startDate, endDate);
   }
 
   @UseGuards(AuthGuardPayload)
@@ -49,11 +45,7 @@ export class BookingsController {
     @Query('page', ParseIntPipe) page: number,
     @Query('limit', ParseIntPipe) limit: number,
   ): Promise<UserBookingsDto> {
-    return await this.bookingService.getBookingsByUserId(
-      req.user.id,
-      page,
-      limit,
-    );
+    return this.bookingService.getBookingsByUserId(req.user.id, page, limit);
   }
 
   @Get('/:id')
@@ -68,7 +60,7 @@ export class BookingsController {
     @Body() dto: BookingDto,
     @Req() req: UserRequest,
   ): Promise<Booking> {
-    return await this.bookingService.addBooking(dto, req.user.id);
+    return this.bookingService.addBooking(dto, req.user.id);
   }
 
   @UseGuards(AuthGuardPayload)
@@ -78,6 +70,6 @@ export class BookingsController {
     @Body() dto: RecurringBookingDto,
     @Req() req: UserRequest,
   ): Promise<any> {
-    return await this.bookingService.addRecurringBooking(dto, req.user.id);
+    return this.bookingService.addRecurringBooking(dto, req.user.id);
   }
 }
