@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Room } from 'src/entities/room.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
-import { CreateRoomDto } from './dto/create-room.dto';
 import * as moment from 'moment';
+import { getRoomQueryDto } from './dto/getRoomQuery.dto';
 
 @Injectable()
 export class RoomsService {
@@ -12,22 +12,19 @@ export class RoomsService {
     private roomRepository: Repository<Room>,
   ) {}
 
-  async create(createRoomDto: CreateRoomDto) {
-    await this.roomRepository.save({
-      ...createRoomDto,
-      office_FK: createRoomDto.officeId,
-    });
-  }
+  async getRooms(query: getRoomQueryDto): Promise<Room[]> {
+    const endDate = moment().add(query.soonestBookingsDays, 'days').toDate();
+    const key = query.roomId ? 'roomId' : 'office_FK';
+    const value = query.roomId || query.officeId;
 
-  async getRoomByOfficeIdAndInterval(id: number, date: number) {
-    const endDate = moment().add(date, 'days').toDate();
     return this.roomRepository.find({
       where: (qb: SelectQueryBuilder<Room>) => {
         qb.where({
-          office_FK: id,
+          [key]: value,
         })
           .andWhere('Room__bookings.endDateTime > current_timestamp')
-          .andWhere('Room__bookings.endDateTime < :end', { end: endDate });
+          .andWhere('Room__bookings.endDateTime < :end', { end: endDate })
+          .orderBy('Room__bookings.startDateTime');
       },
       relations: ['bookings'],
     });

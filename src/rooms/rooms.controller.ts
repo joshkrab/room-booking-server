@@ -1,25 +1,16 @@
-import { Controller, Get, Post, Body, Query, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { AuthGuardPayload } from 'src/auth/auth.guard';
+import { Room } from 'src/entities/room.entity';
+import { getRoomQueryDto } from './dto/getRoomQuery.dto';
 import { RoomsService } from './rooms.service';
-import { CreateRoomDto } from './dto/create-room.dto';
 
 @Controller('rooms')
 export class RoomsController {
   constructor(private readonly roomsService: RoomsService) {}
 
-  @Post()
-  @UsePipes(ValidationPipe)
-  async create(@Body() createRoomDto: CreateRoomDto) {
-    return await this.roomsService.create(createRoomDto);
-  }
-
-  @Get()
-  async getRoomByOfficeIdAndInterval(
-    @Query('officeId') officeId: number,
-    @Query('soonestBookingsDays') soonestBookingsDays: number,
-  ) {
-    return this.roomsService.getRoomByOfficeIdAndInterval(
-      officeId,
-      soonestBookingsDays,
-    );
+  @UseGuards(AuthGuardPayload)
+  @Get('info')
+  async getRooms(@Query() query: getRoomQueryDto): Promise<Room[]> {
+    return this.roomsService.getRooms(query);
   }
 }
