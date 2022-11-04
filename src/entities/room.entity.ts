@@ -24,6 +24,9 @@ export class Room extends BaseEntity {
   @Column()
   capacity: number;
 
+  @Column()
+  office_FK: number;
+
   @ManyToOne(() => Office, (office) => office.rooms)
   @JoinColumn({ name: 'office_FK' })
   office: Office;
