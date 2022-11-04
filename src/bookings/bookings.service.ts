@@ -74,7 +74,6 @@ export class BookingsService {
         const booking = this.bookingRepository.create({
           title: dto.title,
           description: dto.description,
-          roomId: dto.roomId,
           startDateTime: `${day}T${dto.startTime}`,
           endDateTime: `${day}T${dto.endTime}`,
           isRecurring: true,
