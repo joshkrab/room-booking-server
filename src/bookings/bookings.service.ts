@@ -67,6 +67,7 @@ export class BookingsService {
     }
 
     const bookings = [];
+    const invitations = [];
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -84,8 +85,21 @@ export class BookingsService {
         bookings.push(booking);
       }
     }
-
     await this.bookingRepository.save(bookings);
+
+    const currentBookings = await this.bookingRepository.find({
+      where: { title: dto.title },
+    });
+
+    for (const oneBooking of currentBookings) {
+      const invitation = this.inviteRepository.create({
+        bookingId: oneBooking.bookingId,
+        userId: oneBooking.creatorId_FK,
+      });
+      invitations.push(invitation);
+    }
+    await this.inviteRepository.save(invitations);
+
     return bookings;
   }
 
