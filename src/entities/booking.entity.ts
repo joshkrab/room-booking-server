@@ -22,10 +22,10 @@ export class Booking extends BaseEntity {
   @Column()
   description: string;
 
-  @Column()
+  @Column({ nullable: false, type: 'timestamp' })
   startDateTime: Date;
 
-  @Column()
+  @Column({ nullable: false, type: 'timestamp' })
   endDateTime: Date;
 
   @Column('boolean', { default: false })
