@@ -10,6 +10,7 @@ import { extendMoment } from 'moment-range';
 import { UsersService } from 'src/users/users.service';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
+import { Room } from 'src/entities/room.entity';
 
 const moment = extendMoment(Moment);
 
@@ -20,14 +21,33 @@ export class BookingsService {
     private bookingRepository: Repository<Booking>,
     @InjectRepository(Invitation)
     private inviteRepository: Repository<Invitation>,
+    @InjectRepository(Room)
+    private roomRepository: Repository<Room>,
     private userService: UsersService,
   ) {}
 
   async addBooking(dto: BookingDto, id: number): Promise<Booking> {
     const user = await this.userService.getUserById(id);
+    const room = await this.roomRepository.findOne(dto.roomId);
+    const isBooking = await this.bookingRepository.findOne({
+      where: {
+        title: dto.title,
+      },
+    });
 
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    if (!room) {
+      throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
+    }
+
+    if (isBooking) {
+      throw new HttpException(
+        `Meeting with this title already exists`,
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     const newBooking = await this.bookingRepository.save({
@@ -49,9 +69,26 @@ export class BookingsService {
     id: number,
   ): Promise<Booking[]> {
     const user = await this.userService.getUserById(id);
+    const room = await this.roomRepository.findOne(dto.roomId);
+    const isBooking = await this.bookingRepository.findOne({
+      where: {
+        title: dto.title,
+      },
+    });
 
     if (!user) {
-      throw new HttpException('User ID not found', HttpStatus.FORBIDDEN);
+      throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    if (!room) {
+      throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
+    }
+
+    if (isBooking) {
+      throw new HttpException(
+        `Meeting with this title already exists`,
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     const startDay = moment(dto.startDate, 'YYYY-MM-DD');
