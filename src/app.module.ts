@@ -5,6 +5,10 @@ import { UsersModule } from './users/users.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { AuthModule } from './auth/auth.module';
 import { AdminModule } from './admin/admin.module';
+import { InvitationsModule } from './invitations/invitations.module';
+import { MailModule } from './mail/mail.module';
+import { RoomsModule } from './rooms/rooms.module';
+import { OfficesModule } from './offices/offices.module';
 
 @Module({
   imports: [
@@ -30,6 +34,10 @@ import { AdminModule } from './admin/admin.module';
     BookingsModule,
     AuthModule,
     AdminModule,
+    InvitationsModule,
+    MailModule,
+    RoomsModule,
+    OfficesModule,
   ],
   controllers: [],
   providers: [],

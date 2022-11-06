@@ -1,17 +1,23 @@
-import { Entity, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+  BaseEntity,
+} from 'typeorm';
 import { Booking } from './booking.entity';
 import { User } from './user.entity';
 
 @Entity('invitations')
-export class Invitation {
+export class Invitation extends BaseEntity {
   @PrimaryGeneratedColumn()
   invitationId: number;
 
-  @ManyToOne(() => Booking, (booking) => booking.invitations)
+  @ManyToOne(() => Booking, (booking) => booking.invitedIds)
   @JoinColumn({ name: 'bookingId_FK' })
-  booking: Booking;
+  bookingId: number;
 
   @ManyToOne(() => User, (user) => user.invitations)
   @JoinColumn({ name: 'invitedId_FK' })
-  invited: User;
+  userId: number;
 }

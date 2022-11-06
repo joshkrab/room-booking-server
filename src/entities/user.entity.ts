@@ -43,9 +43,9 @@ export class User extends BaseEntity {
   @Column('enum', { enum: Roles, nullable: true, default: Roles.user })
   role: Roles;
 
-  @OneToMany(() => Booking, (booking) => booking.user)
+  @OneToMany(() => Booking, (booking) => booking.creatorId)
   bookings: Booking[];
 
-  @OneToMany(() => Invitation, (invitation) => invitation.invited)
+  @OneToMany(() => Invitation, (invitation) => invitation.userId)
   invitations: Invitation[];
 }

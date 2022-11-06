@@ -5,12 +5,13 @@ import {
   ManyToOne,
   OneToMany,
   JoinColumn,
+  BaseEntity,
 } from 'typeorm';
 import { Booking } from './booking.entity';
 import { Office } from './office.entity';
 
 @Entity('rooms')
-export class Room {
+export class Room extends BaseEntity {
   @PrimaryGeneratedColumn()
   roomId: number;
 
@@ -23,10 +24,13 @@ export class Room {
   @Column()
   capacity: number;
 
+  @Column()
+  office_FK: number;
+
   @ManyToOne(() => Office, (office) => office.rooms)
   @JoinColumn({ name: 'office_FK' })
   office: Office;
 
-  @OneToMany(() => Booking, (booking) => booking.room)
+  @OneToMany(() => Booking, (booking) => booking.roomId)
   bookings: Booking[];
 }

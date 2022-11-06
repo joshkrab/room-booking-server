@@ -14,7 +14,7 @@ export class AdminController {
   @Roles('admin')
   @UseGuards(RolesGuard)
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('user')
   async create(
     @Body(EmailValidationPipe) dto: CreateUserDto[],
   ): Promise<User[]> {

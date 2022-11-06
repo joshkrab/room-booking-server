@@ -1,8 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  OneToMany,
+  BaseEntity,
+} from 'typeorm';
 import { Room } from './room.entity';
 
 @Entity('offices')
-export class Office {
+export class Office extends BaseEntity {
   @PrimaryGeneratedColumn()
   officeId: number;
 

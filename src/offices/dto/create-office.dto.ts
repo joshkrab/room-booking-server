@@ -1,16 +1,13 @@
 import { IsNotEmpty, IsString, Length } from 'class-validator';
 
-export class BookingDto {
+export class CreateOfficeDto {
   @IsNotEmpty()
   @IsString({ message: 'Must be a string' })
   @Length(4, 40, { message: 'Min 4, Max 40 characters!' })
-  title: string;
+  name: string;
 
   @IsNotEmpty()
   @IsString({ message: 'Must be a string' })
-  @Length(4, 200, { message: 'Min 4, Max 200 characters!' })
-  description: string;
-
-  @IsNotEmpty()
-  userId: number;
+  @Length(4, 70, { message: 'Min 4, Max 70 characters!' })
+  address: string;
 }
