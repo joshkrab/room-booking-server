@@ -12,12 +12,13 @@ import { Invitation } from 'src/entities/invitation.entity';
 import { InvitationsService } from 'src/invitations/invitations.service';
 import { InvitationsController } from 'src/invitations/invitations.controller';
 import { InvitationsModule } from 'src/invitations/invitations.module';
+import { Room } from 'src/entities/room.entity';
 
 @Module({
   providers: [BookingsService, UsersService, InvitationsService, JwtService],
   controllers: [BookingsController, UsersController, InvitationsController],
   imports: [
-    TypeOrmModule.forFeature([Booking, User, Invitation]),
+    TypeOrmModule.forFeature([Booking, User, Invitation, Room]),
     UsersModule,
     forwardRef(() => InvitationsModule),
   ],
