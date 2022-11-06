@@ -6,8 +6,11 @@ import {
   OneToMany,
   JoinColumn,
   BaseEntity,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { Booking } from './booking.entity';
+import { Device } from './devices.entity';
 import { Office } from './office.entity';
 
 @Entity('rooms')
@@ -33,4 +36,8 @@ export class Room extends BaseEntity {
 
   @OneToMany(() => Booking, (booking) => booking.roomId)
   bookings: Booking[];
+
+  @ManyToMany(() => Device, (device) => device.rooms)
+  @JoinTable()
+  devices: Device[]
 }

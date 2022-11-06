@@ -26,7 +26,7 @@ export class RoomsService {
           .andWhere('Room__bookings.endDateTime < :end', { end: endDate })
           .orderBy('Room__bookings.startDateTime');
       },
-      relations: ['bookings'],
+      relations: ['bookings', 'devices'],
     });
   }
 }
