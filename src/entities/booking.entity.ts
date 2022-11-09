@@ -17,6 +17,9 @@ export class Booking extends BaseEntity {
   bookingId: number;
 
   @Column()
+  recurringId: string;
+
+  @Column()
   title: string;
 
   @Column()
