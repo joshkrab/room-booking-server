@@ -32,7 +32,7 @@ export class RoomsService {
 
   async getAllRoomsWithDevices(): Promise<Room[]> {
     return this.roomRepository.find({
-      relations: ['devices'],
+      relations: ['devices', 'office'],
     });
   }
 }
