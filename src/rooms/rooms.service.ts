@@ -29,4 +29,10 @@ export class RoomsService {
       relations: ['bookings', 'devices'],
     });
   }
+
+  async getAllRoomsWithDevices(): Promise<Room[]> {
+    return this.roomRepository.find({
+      relations: ['devices'],
+    });
+  }
 }

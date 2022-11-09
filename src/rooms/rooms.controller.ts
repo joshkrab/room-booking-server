@@ -13,4 +13,10 @@ export class RoomsController {
   async getRooms(@Query() query: getRoomQueryDto): Promise<Room[]> {
     return this.roomsService.getRooms(query);
   }
+
+  @UseGuards(AuthGuardPayload)
+  @Get()
+  async getAllRooms(): Promise<Room[]> {
+    return this.roomsService.getAllRoomsWithDevices();
+  }
 }
