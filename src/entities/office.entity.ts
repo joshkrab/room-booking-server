@@ -18,6 +18,9 @@ export class Office extends BaseEntity {
   @Column()
   address: string;
 
+  @Column()
+  floors: number;
+
   @OneToMany(() => Room, (room) => room.office)
   rooms: Room[];
 }

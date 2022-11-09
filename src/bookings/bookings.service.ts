@@ -27,6 +27,12 @@ export class BookingsService {
   ) {}
 
   async addBooking(dto: BookingDto, id: number): Promise<Booking> {
+    if (
+      new Date(dto.startDateTime).getTime() >
+      new Date(dto.endDateTime).getTime()
+    ) {
+      throw new HttpException(`Invalid date range`, HttpStatus.BAD_REQUEST);
+    }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
     const isBooking = await this.bookingRepository.findOne({
@@ -68,6 +74,9 @@ export class BookingsService {
     dto: RecurringBookingDto,
     id: number,
   ): Promise<Booking[]> {
+    if (new Date(dto.startDate).getTime() > new Date(dto.endDate).getTime()) {
+      throw new HttpException(`Invalid date range`, HttpStatus.BAD_REQUEST);
+    }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
     const isBooking = await this.bookingRepository.findOne({
@@ -101,6 +110,12 @@ export class BookingsService {
     );
     if (!days.length) {
       throw new HttpException(`${range}`, HttpStatus.BAD_REQUEST);
+    }
+    if (days.length > 90) {
+      throw new HttpException(
+        `Maximum range: 90 days!`,
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     const bookings = [];
