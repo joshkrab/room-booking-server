@@ -7,13 +7,19 @@ import {
 import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { v4 as uuid } from 'uuid';
 import { User } from 'src/entities/user.entity';
 import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
 import { SignInUserDto } from 'src/users/dto/signin-user.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ChangePasswordDto } from './dto/changePassword.dto';
+import { ResetPasswordDto } from './dto/resetPassword.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
+    @InjectRepository(User) private userRepository: Repository<User>,
     private userService: UsersService,
     private jwtService: JwtService,
   ) {}
@@ -30,6 +36,48 @@ export class AuthService {
     }
     user = await this.userService.changeUser(UserDto);
     return this.generateToken(<User>user);
+  }
+
+  async changePassword(dto: ChangePasswordDto) {
+    const user = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (!user) {
+      throw new HttpException(
+        'User with this email was not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const passwordEquals = await bcrypt.compare(dto.password, user.password);
+    if (!passwordEquals) {
+      throw new HttpException(
+        'The current password is not valid',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    user.password = dto.newPassword;
+    await this.userRepository.save(user);
+
+    return 'Password changed successfully';
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (!user) {
+      throw new HttpException(
+        'User with this email was not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    const newPassword = uuid();
+    user.password = newPassword;
+    await this.userRepository.save(user);
+
+    return 'Password changed successfully';
   }
 
   private generateToken(user: User) {
