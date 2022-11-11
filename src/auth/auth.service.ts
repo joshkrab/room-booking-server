@@ -15,6 +15,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChangePasswordDto } from './dto/changePassword.dto';
 import { ResetPasswordDto } from './dto/resetPassword.dto';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
@@ -22,6 +23,7 @@ export class AuthService {
     @InjectRepository(User) private userRepository: Repository<User>,
     private userService: UsersService,
     private jwtService: JwtService,
+    private mailService: MailService,
   ) {}
 
   async signin(UserDto: SignInUserDto) {
@@ -73,13 +75,15 @@ export class AuthService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     const newPassword = uuid();
-    console.log(newPassword);
+    await this.mailService.sendPassResetEmail(dto.email, newPassword);
+
     const cachePassword = await bcrypt.hash(newPassword, 10);
     user.password = cachePassword;
     await this.userRepository.save(user);
 
-    return `The new password: ${newPassword} has been sent to your email: ${dto.email}`;
+    return `The new password: "${newPassword}" has been sent to your email: "${dto.email}"`;
   }
 
   private generateToken(user: User) {

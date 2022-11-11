@@ -18,4 +18,17 @@ export class MailService {
       },
     });
   }
+
+  async sendPassResetEmail(email: string, password: string) {
+    const newPassword = password;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Reset your password',
+      template: './resetPassword',
+      context: {
+        newPassword,
+      },
+    });
+  }
 }
