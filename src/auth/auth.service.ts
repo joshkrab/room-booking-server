@@ -56,11 +56,11 @@ export class AuthService {
         HttpStatus.FORBIDDEN,
       );
     }
-
-    user.password = dto.newPassword;
+    const cachePassword = await bcrypt.hash(dto.newPassword, 10);
+    user.password = cachePassword;
     await this.userRepository.save(user);
 
-    return 'Password changed successfully';
+    return 'Password changed successfully!';
   }
 
   async resetPassword(dto: ResetPasswordDto) {
@@ -74,10 +74,12 @@ export class AuthService {
       );
     }
     const newPassword = uuid();
-    user.password = newPassword;
+    console.log(newPassword);
+    const cachePassword = await bcrypt.hash(newPassword, 10);
+    user.password = cachePassword;
     await this.userRepository.save(user);
 
-    return 'Password changed successfully';
+    return `The new password: ${newPassword} has been sent to your email: ${dto.email}`;
   }
 
   private generateToken(user: User) {

@@ -36,8 +36,9 @@ export class AuthController {
     return this.authService.changePassword(dto);
   }
 
+  @UsePipes(ValidationPipe)
   @Post('/auth/reset-password')
-  resetPassword(@Body() dto: ResetPasswordDto) {
+  resetPassword(@Body() dto: ResetPasswordDto): Promise<string> {
     return this.authService.resetPassword(dto);
   }
 }

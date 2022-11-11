@@ -7,7 +7,7 @@ export class SignUpUserDto {
 
   @IsNotEmpty()
   @IsString({ message: 'Must be a string' })
-  @Length(4, 16, { message: 'Min 4, Max 16 characters!' })
+  @Length(4, 100, { message: 'Min 4, Max 100 characters!' })
   readonly password: string;
 
   @IsNotEmpty()
