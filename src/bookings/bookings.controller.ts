@@ -10,6 +10,8 @@ import {
   UseGuards,
   Req,
   Query,
+  Patch,
+  Delete,
 } from '@nestjs/common';
 import { AuthGuardPayload } from 'src/auth/auth.guard';
 import { Booking } from 'src/entities/booking.entity';
@@ -19,6 +21,8 @@ import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import { Request } from 'express';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
+import { updateBookingDto } from './dto/updateBooking.dto';
+import { updateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
 
 export interface UserRequest extends Request {
   user: any;
@@ -71,5 +75,43 @@ export class BookingsController {
     @Req() req: UserRequest,
   ): Promise<any> {
     return this.bookingService.addRecurringBooking(dto, req.user.id);
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Patch('one-time')
+  @UsePipes(ValidationPipe)
+  async updateOne(
+    @Body() dto: updateBookingDto,
+    @Req() req: UserRequest,
+  ): Promise<Booking> {
+    return this.bookingService.updateBookingById(dto, req.user.id);
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Patch('recurring')
+  @UsePipes(ValidationPipe)
+  async updateRecurringBooking(
+    @Body() dto: updateRecurringBookingDto,
+    @Req() req: UserRequest,
+  ): Promise<any> {
+    return this.bookingService.updateRecurringBooking(dto, req.user.id);
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Delete('one-time/:id')
+  async deleteBookingById(
+    @Req() req: UserRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.bookingService.deleteBookingById(id, req.user.id);
+  }
+
+  @UseGuards(AuthGuardPayload)
+  @Delete('recurring/:id')
+  async deleteReccuringBookingById(
+    @Req() req: UserRequest,
+    @Param('id') id: string,
+  ) {
+    return this.bookingService.deleteReccuringBookingById(id, req.user.id);
   }
 }
