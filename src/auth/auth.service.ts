@@ -83,8 +83,6 @@ export class AuthService {
       length: 10,
       numbers: true,
     });
-    console.log(newPassword);
-
     await this.mailService.sendPassResetEmail(dto.email, newPassword);
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
