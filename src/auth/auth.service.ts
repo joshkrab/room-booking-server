@@ -7,7 +7,6 @@ import {
 import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { v4 as uuid } from 'uuid';
 import { User } from 'src/entities/user.entity';
 import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
 import { SignInUserDto } from 'src/users/dto/signin-user.dto';
@@ -16,6 +15,7 @@ import { Repository } from 'typeorm';
 import { ChangePasswordDto } from './dto/changePassword.dto';
 import { ResetPasswordDto } from './dto/resetPassword.dto';
 import { MailService } from 'src/mail/mail.service';
+import generator from 'generate-password-ts';
 
 @Injectable()
 export class AuthService {
@@ -50,7 +50,9 @@ export class AuthService {
         HttpStatus.NOT_FOUND,
       );
     }
-
+    if (user.status === 'pending') {
+      throw new HttpException('User in not approved!', HttpStatus.FORBIDDEN);
+    }
     const passwordEquals = await bcrypt.compare(dto.password, user.password);
     if (!passwordEquals) {
       throw new HttpException(
@@ -58,11 +60,9 @@ export class AuthService {
         HttpStatus.FORBIDDEN,
       );
     }
-    const cachePassword = await bcrypt.hash(dto.newPassword, 10);
-    user.password = cachePassword;
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+    user.password = hashedPassword;
     await this.userRepository.save(user);
-
-    return 'Password changed successfully!';
   }
 
   async resetPassword(dto: ResetPasswordDto) {
@@ -75,15 +75,21 @@ export class AuthService {
         HttpStatus.NOT_FOUND,
       );
     }
+    if (user.status === 'pending') {
+      throw new HttpException('User in not approved!', HttpStatus.FORBIDDEN);
+    }
 
-    const newPassword = uuid();
+    const newPassword = generator.generate({
+      length: 10,
+      numbers: true,
+    });
+    console.log(newPassword);
+
     await this.mailService.sendPassResetEmail(dto.email, newPassword);
 
-    const cachePassword = await bcrypt.hash(newPassword, 10);
-    user.password = cachePassword;
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
     await this.userRepository.save(user);
-
-    return `The new password: "${newPassword}" has been sent to your email: "${dto.email}"`;
   }
 
   private generateToken(user: User) {

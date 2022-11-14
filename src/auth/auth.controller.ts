@@ -5,6 +5,7 @@ import {
   UsePipes,
   ValidationPipe,
   UseGuards,
+  HttpCode,
 } from '@nestjs/common';
 import { SignInUserDto } from 'src/users/dto/signin-user.dto';
 import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
@@ -32,13 +33,15 @@ export class AuthController {
   @UseGuards(AuthGuardPayload)
   @UsePipes(ValidationPipe)
   @Post('/auth/change-password')
-  changePassword(@Body() dto: ChangePasswordDto): Promise<string> {
-    return this.authService.changePassword(dto);
+  @HttpCode(204)
+  async changePassword(@Body() dto: ChangePasswordDto): Promise<void> {
+    await this.authService.changePassword(dto);
   }
 
   @UsePipes(ValidationPipe)
   @Post('/auth/reset-password')
-  resetPassword(@Body() dto: ResetPasswordDto): Promise<string> {
-    return this.authService.resetPassword(dto);
+  @HttpCode(204)
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.authService.resetPassword(dto);
   }
 }
