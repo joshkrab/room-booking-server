@@ -10,12 +10,20 @@ import * as bcrypt from 'bcryptjs';
 import { User } from 'src/entities/user.entity';
 import { SignUpUserDto } from 'src/users/dto/signup-user-dto';
 import { SignInUserDto } from 'src/users/dto/signin-user.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ChangePasswordDto } from './dto/changePassword.dto';
+import { ResetPasswordDto } from './dto/resetPassword.dto';
+import { MailService } from 'src/mail/mail.service';
+import generator from 'generate-password-ts';
 
 @Injectable()
 export class AuthService {
   constructor(
+    @InjectRepository(User) private userRepository: Repository<User>,
     private userService: UsersService,
     private jwtService: JwtService,
+    private mailService: MailService,
   ) {}
 
   async signin(UserDto: SignInUserDto) {
@@ -30,6 +38,56 @@ export class AuthService {
     }
     user = await this.userService.changeUser(UserDto);
     return this.generateToken(<User>user);
+  }
+
+  async changePassword(dto: ChangePasswordDto) {
+    const user = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (!user) {
+      throw new HttpException(
+        'User with this email was not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    if (user.status === 'pending') {
+      throw new HttpException('User in not approved!', HttpStatus.FORBIDDEN);
+    }
+    const passwordEquals = await bcrypt.compare(dto.password, user.password);
+    if (!passwordEquals) {
+      throw new HttpException(
+        'The current password is not valid',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+    user.password = hashedPassword;
+    await this.userRepository.save(user);
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (!user) {
+      throw new HttpException(
+        'User with this email was not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    if (user.status === 'pending') {
+      throw new HttpException('User in not approved!', HttpStatus.FORBIDDEN);
+    }
+
+    const newPassword = generator.generate({
+      length: 10,
+      numbers: true,
+    });
+    await this.mailService.sendPassResetEmail(dto.email, newPassword);
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await this.userRepository.save(user);
   }
 
   private generateToken(user: User) {
