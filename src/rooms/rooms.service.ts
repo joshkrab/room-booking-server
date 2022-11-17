@@ -31,8 +31,22 @@ export class RoomsService {
   }
 
   async getAllRoomsWithDevices(): Promise<Room[]> {
-    return this.roomRepository.find({
+    const result = await this.roomRepository.find({
       relations: ['devices', 'office'],
     });
+    return this.groupAndSort(result);
+  }
+  groupAndSort(arr: Room[]) {
+    return arr.reduce((acc: any, curr: Room) => {
+      if (acc[curr.floor]) {
+        return {
+          ...acc,
+          [curr.floor]: [...acc[curr.floor], curr].sort(
+            (a, b) => b.capacity - a.capacity,
+          ),
+        };
+      }
+      return { ...acc, [curr.floor]: [curr] };
+    }, {});
   }
 }

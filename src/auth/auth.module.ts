@@ -7,6 +7,8 @@ import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './jwt.strategy';
 import { AdminModule } from 'src/admin/admin.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from 'src/entities/user.entity';
 
 @Module({
   controllers: [AuthController],
@@ -21,6 +23,7 @@ import { AdminModule } from 'src/admin/admin.module';
         expiresIn: '24h',
       },
     }),
+    TypeOrmModule.forFeature([User]),
     UsersModule,
     PassportModule,
     AdminModule,

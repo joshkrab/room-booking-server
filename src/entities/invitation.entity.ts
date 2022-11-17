@@ -13,11 +13,15 @@ export class Invitation extends BaseEntity {
   @PrimaryGeneratedColumn()
   invitationId: number;
 
-  @ManyToOne(() => Booking, (booking) => booking.invitedIds)
+  @ManyToOne(() => Booking, (booking) => booking.invitedIds, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'bookingId_FK' })
   bookingId: number;
 
-  @ManyToOne(() => User, (user) => user.invitations)
+  @ManyToOne(() => User, (user) => user.invitations, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'invitedId_FK' })
   userId: number;
 }

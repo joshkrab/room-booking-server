@@ -16,6 +16,9 @@ export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
   bookingId: number;
 
+  @Column({ nullable: true, type: 'varchar' })
+  recurringId: string;
+
   @Column()
   title: string;
 
