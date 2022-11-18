@@ -1,6 +1,4 @@
 import {
-  ArrayMaxSize,
-  ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsEnum,
@@ -21,7 +19,7 @@ export enum Days {
   Saturday,
 }
 
-export class updateRecurringBookingDto {
+export class UpdateRecurringBookingDto {
   @IsNotEmpty()
   @IsString()
   recurringId: string;
@@ -54,8 +52,6 @@ export class updateRecurringBookingDto {
 
   @IsNotEmpty()
   @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(7)
   @ArrayUnique()
   @IsNumber({}, { each: true })
   @IsEnum(Days, {

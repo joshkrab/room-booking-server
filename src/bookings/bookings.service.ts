@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from 'src/entities/booking.entity';
 import { Invitation } from 'src/entities/invitation.entity';
-import { Repository } from 'typeorm';
+import { getConnection, In, Repository } from 'typeorm';
 import { BookingDto } from './dto/createBooking.dto';
 import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import * as Moment from 'moment';
@@ -12,9 +12,8 @@ import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
 import { Room } from 'src/entities/room.entity';
 import { Roles } from 'src/entities/user.entity';
-import { updateBookingDto } from './dto/updateBooking.dto';
-import { uuid } from 'uuidv4';
-import { updateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
+import { UpdateBookingDto } from './dto/updateBooking.dto';
+import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
 
 const moment = extendMoment(Moment);
 
@@ -39,11 +38,6 @@ export class BookingsService {
     }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
-    const isBooking = await this.bookingRepository.findOne({
-      where: {
-        title: dto.title,
-      },
-    });
 
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
@@ -51,13 +45,6 @@ export class BookingsService {
 
     if (!room) {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
-    }
-
-    if (isBooking) {
-      throw new HttpException(
-        `Meeting with this title already exists`,
-        HttpStatus.BAD_REQUEST,
-      );
     }
 
     const newBooking = await this.bookingRepository.save({
@@ -77,17 +64,12 @@ export class BookingsService {
   async addRecurringBooking(
     dto: RecurringBookingDto,
     id: number,
-  ): Promise<Booking[]> {
+  ): Promise<Booking> {
     if (new Date(dto.startDate).getTime() > new Date(dto.endDate).getTime()) {
       throw new HttpException(`Invalid date range`, HttpStatus.BAD_REQUEST);
     }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
-    const isBooking = await this.bookingRepository.findOne({
-      where: {
-        title: dto.title,
-      },
-    });
 
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
@@ -95,13 +77,6 @@ export class BookingsService {
 
     if (!room) {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
-    }
-
-    if (isBooking) {
-      throw new HttpException(
-        `Meeting with this title already exists`,
-        HttpStatus.BAD_REQUEST,
-      );
     }
 
     const startDay = moment(dto.startDate, 'YYYY-MM-DD');
@@ -124,12 +99,10 @@ export class BookingsService {
 
     const bookings = [];
     const invitations = [];
-    const uniqueId = uuid();
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
         const booking = this.bookingRepository.create({
-          recurringId: uniqueId,
           title: dto.title,
           description: dto.description,
           startDateTime: `${day}T${dto.startTime}`,
@@ -144,11 +117,25 @@ export class BookingsService {
     }
     await this.bookingRepository.save(bookings);
 
-    const currentBookings = await this.bookingRepository.find({
-      where: { title: dto.title },
-    });
+    const uniqueId = bookings[0].bookingId;
 
-    for (const oneBooking of currentBookings) {
+    const newBookingsId = [];
+
+    for (const booking of bookings) {
+      newBookingsId.push(booking.bookingId);
+    }
+
+    const bookingsWithRecurringId = await getConnection()
+      .createQueryBuilder()
+      .update(Booking)
+      .set({
+        recurringId: uniqueId,
+      })
+      .where({ bookingId: In(newBookingsId) })
+      .returning('*')
+      .execute();
+
+    for (const oneBooking of bookings) {
       const invitation = this.inviteRepository.create({
         bookingId: oneBooking.bookingId,
         userId: oneBooking.creatorId_FK,
@@ -157,7 +144,7 @@ export class BookingsService {
     }
     await this.inviteRepository.save(invitations);
 
-    return bookings;
+    return bookingsWithRecurringId.raw;
   }
 
   async getBookingsByDate(
@@ -248,12 +235,7 @@ export class BookingsService {
     return booking;
   }
 
-  async updateBookingById(
-    dto: updateBookingDto,
-    reqUserId: number,
-  ): Promise<Booking> {
-    const user = await this.userService.getUserById(reqUserId);
-
+  async updateBookingById(dto: UpdateBookingDto, user: any): Promise<Booking> {
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
@@ -273,7 +255,11 @@ export class BookingsService {
         ...dto,
       })
       .set({
+        title: dto.title,
         room_FK: dto.roomId,
+        description: dto.description,
+        startDateTime: dto.startDateTime,
+        endDateTime: dto.endDateTime,
       })
       .where({
         bookingId: dto.bookingId,
@@ -281,7 +267,7 @@ export class BookingsService {
 
     if (user.role === Roles.user) {
       query.andWhere({
-        creatorId_FK: user.userId,
+        creatorId_FK: user.id,
       });
     }
 
@@ -297,11 +283,9 @@ export class BookingsService {
   }
 
   async updateRecurringBooking(
-    dto: updateRecurringBookingDto,
-    reqUserId: number,
-  ) {
-    const user = await this.userService.getUserById(reqUserId);
-
+    dto: UpdateRecurringBookingDto,
+    user: any,
+  ): Promise<Booking[]> {
     if (!user) {
       throw new HttpException('User ID not found', HttpStatus.FORBIDDEN);
     }
@@ -310,11 +294,11 @@ export class BookingsService {
       where: { recurringId: dto.recurringId },
     });
 
-    if (typeof creator === undefined) {
+    if (!creator) {
       throw new HttpException('Creator is not found', HttpStatus.FORBIDDEN);
     }
 
-    await this.deleteReccuringBookingById(dto.recurringId, reqUserId);
+    await this.deleteReccuringBookingById(dto.recurringId, user);
 
     const startDay = moment(dto.startDate, 'YYYY-MM-DD');
     const endDate = moment(dto.endDate, 'YYYY-MM-DD');
@@ -333,7 +317,7 @@ export class BookingsService {
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
-        const query = await this.bookingRepository
+        const query = this.bookingRepository
           .createQueryBuilder()
           .insert()
           .values({
@@ -350,11 +334,8 @@ export class BookingsService {
         bookings.push(updatedBooking.raw);
       }
     }
-    const currentBookings = await this.bookingRepository.find({
-      where: { recurringId: dto.recurringId },
-    });
 
-    for (const oneBooking of currentBookings) {
+    for (const oneBooking of bookings) {
       const invitation = this.inviteRepository.create({
         bookingId: oneBooking.bookingId,
         userId: oneBooking.creatorId_FK,
@@ -366,9 +347,7 @@ export class BookingsService {
     return bookings;
   }
 
-  async deleteBookingById(id: number, userId: number) {
-    const user = await this.userService.getUserById(userId);
-
+  async deleteBookingById(id: number, user: any): Promise<Booking> {
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
@@ -389,7 +368,7 @@ export class BookingsService {
 
     if (user.role === Roles.user) {
       query.andWhere({
-        creatorId_FK: user.userId,
+        creatorId_FK: user.id,
       });
     }
 
@@ -404,9 +383,7 @@ export class BookingsService {
     return updatedBooking.raw[0] as Booking;
   }
 
-  async deleteReccuringBookingById(id: string, userId: number) {
-    const user = await this.userService.getUserById(userId);
-
+  async deleteReccuringBookingById(id: string, user: any): Promise<Booking> {
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
@@ -427,7 +404,7 @@ export class BookingsService {
 
     if (user.role === Roles.user) {
       query.andWhere({
-        creatorId_FK: user.userId,
+        creatorId_FK: user.id,
       });
     }
 
@@ -442,7 +419,7 @@ export class BookingsService {
     return updatedBooking.raw as Booking;
   }
 
-  async getRecurringBooking(id: string) {
+  async getRecurringBooking(id: string): Promise<boolean> {
     const booking = await this.bookingRepository.findOne({
       where: { recurringId: id },
     });

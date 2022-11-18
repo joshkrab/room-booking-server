@@ -1,6 +1,6 @@
 import { IsInt, IsNotEmpty, IsString, Length } from 'class-validator';
 
-export class updateBookingDto {
+export class UpdateBookingDto {
   @IsNotEmpty()
   @IsInt()
   bookingId: number;

@@ -21,8 +21,8 @@ import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import { Request } from 'express';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
-import { updateBookingDto } from './dto/updateBooking.dto';
-import { updateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
+import { UpdateBookingDto } from './dto/updateBooking.dto';
+import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
 
 export interface UserRequest extends Request {
   user: any;
@@ -81,20 +81,20 @@ export class BookingsController {
   @Patch('one-time')
   @UsePipes(ValidationPipe)
   async updateOne(
-    @Body() dto: updateBookingDto,
+    @Body() dto: UpdateBookingDto,
     @Req() req: UserRequest,
   ): Promise<Booking> {
-    return this.bookingService.updateBookingById(dto, req.user.id);
+    return this.bookingService.updateBookingById(dto, req.user);
   }
 
   @UseGuards(AuthGuardPayload)
   @Patch('recurring')
   @UsePipes(ValidationPipe)
   async updateRecurringBooking(
-    @Body() dto: updateRecurringBookingDto,
+    @Body() dto: UpdateRecurringBookingDto,
     @Req() req: UserRequest,
-  ): Promise<any> {
-    return this.bookingService.updateRecurringBooking(dto, req.user.id);
+  ): Promise<Booking[]> {
+    return this.bookingService.updateRecurringBooking(dto, req.user);
   }
 
   @UseGuards(AuthGuardPayload)
@@ -102,8 +102,8 @@ export class BookingsController {
   async deleteBookingById(
     @Req() req: UserRequest,
     @Param('id', ParseIntPipe) id: number,
-  ) {
-    return this.bookingService.deleteBookingById(id, req.user.id);
+  ): Promise<Booking> {
+    return this.bookingService.deleteBookingById(id, req.user);
   }
 
   @UseGuards(AuthGuardPayload)
@@ -111,7 +111,7 @@ export class BookingsController {
   async deleteReccuringBookingById(
     @Req() req: UserRequest,
     @Param('id') id: string,
-  ) {
-    return this.bookingService.deleteReccuringBookingById(id, req.user.id);
+  ): Promise<Booking> {
+    return this.bookingService.deleteReccuringBookingById(id, req.user);
   }
 }
