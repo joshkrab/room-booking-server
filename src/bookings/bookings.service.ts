@@ -383,7 +383,7 @@ export class BookingsService {
     return updatedBooking.raw[0] as Booking;
   }
 
-  async deleteReccuringBookingById(id: string, user: any): Promise<Booking> {
+  async deleteReccuringBookingById(id: number, user: any): Promise<Booking> {
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
@@ -419,7 +419,7 @@ export class BookingsService {
     return updatedBooking.raw as Booking;
   }
 
-  async getRecurringBooking(id: string): Promise<boolean> {
+  async getRecurringBooking(id: number): Promise<boolean> {
     const booking = await this.bookingRepository.findOne({
       where: { recurringId: id },
     });
