@@ -21,7 +21,7 @@ export enum Days {
 
 export class UpdateRecurringBookingDto {
   @IsNotEmpty()
-  @IsString()
+  @IsNumber()
   recurringId: number;
 
   @IsNotEmpty()
