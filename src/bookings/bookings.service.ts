@@ -47,16 +47,30 @@ export class BookingsService {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
     }
 
-    const newBooking = await this.bookingRepository.save({
-      ...dto,
-      creatorId_FK: user.userId,
+    const newBooking = this.bookingRepository.create({
+      title: dto.title,
+      description: dto.description,
       room_FK: dto.roomId,
+      startDateTime: dto.startDateTime,
+      endDateTime: dto.endDateTime,
+      creatorId_FK: user.userId,
     });
+    await this.bookingRepository.save(newBooking);
 
-    await this.inviteRepository.save({
-      bookingId: newBooking.bookingId,
-      userId: newBooking.creatorId_FK,
-    });
+    const invitations = [];
+    const usersIds = dto.invitations;
+    usersIds.push(user.userId);
+
+    if (dto.invitations.length) {
+      for (const userId of usersIds) {
+        const invitation = this.inviteRepository.create({
+          bookingId: newBooking.bookingId,
+          userId: userId,
+        });
+        invitations.push(invitation);
+      }
+    }
+    await this.inviteRepository.save(invitations);
 
     return newBooking;
   }
@@ -99,6 +113,8 @@ export class BookingsService {
 
     const bookings = [];
     const invitations = [];
+    const usersIds = dto.invitations;
+    usersIds.push(user.userId);
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -132,11 +148,13 @@ export class BookingsService {
       .execute();
 
     for (const oneBooking of bookingsWithRecurringId.raw) {
-      const invitation = this.inviteRepository.create({
-        bookingId: oneBooking.bookingId,
-        userId: oneBooking.creatorId_FK,
-      });
-      invitations.push(invitation);
+      for (const userId of usersIds) {
+        const invitation = this.inviteRepository.create({
+          bookingId: oneBooking.bookingId,
+          userId: userId,
+        });
+        invitations.push(invitation);
+      }
     }
     await this.inviteRepository.save(invitations);
 
