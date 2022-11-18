@@ -7,12 +7,12 @@ export class MailService {
   constructor(private mailerService: MailerService) {}
 
   async sendEmailVerification(user: CreateUserDto) {
-    const url = process.env.EMAIL_VERIFICATION_URL;
+    const url = process.env.EMAIL_VERIFICATION_URL + `?email=${user.email}`;
 
     await this.mailerService.sendMail({
       to: user.email,
-      subject: 'Welcome to our app!',
-      template: './verification',
+      subject: 'Registration link',
+      template: './verificationEmail',
       context: {
         url,
       },
