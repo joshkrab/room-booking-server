@@ -11,9 +11,10 @@ import { UsersService } from 'src/users/users.service';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
 import { Room } from 'src/entities/room.entity';
-import { Roles } from 'src/entities/user.entity';
+import { Roles, User } from 'src/entities/user.entity';
 import { UpdateBookingDto } from './dto/updateBooking.dto';
 import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
+import { MailService } from 'src/mail/mail.service';
 
 const moment = extendMoment(Moment);
 
@@ -26,7 +27,10 @@ export class BookingsService {
     private inviteRepository: Repository<Invitation>,
     @InjectRepository(Room)
     private roomRepository: Repository<Room>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private userService: UsersService,
+    private mailService: MailService,
   ) {}
 
   async addBooking(dto: BookingDto, id: number): Promise<Booking> {
@@ -71,6 +75,8 @@ export class BookingsService {
       }
     }
     await this.inviteRepository.save(invitations);
+    const users = await this.userRepository.findByIds(usersIds);
+    await this.mailService.sendInviteEmail(users, [newBooking]);
 
     return newBooking;
   }
@@ -157,6 +163,8 @@ export class BookingsService {
       }
     }
     await this.inviteRepository.save(invitations);
+    const users = await this.userRepository.findByIds(usersIds);
+    await this.mailService.sendInviteEmail(users, bookings);
 
     return bookingsWithRecurringId.raw;
   }
