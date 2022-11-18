@@ -227,7 +227,7 @@ export class BookingsService {
   async getBookingById(id: number): Promise<Booking | null> {
     const booking = await this.bookingRepository.findOne({
       where: { bookingId: id },
-      relations: ['invitedIds', 'creatorId', 'roomId'],
+      relations: ['invitations', 'creatorId', 'roomId'],
     });
     if (!booking) {
       throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
