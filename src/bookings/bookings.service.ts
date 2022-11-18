@@ -119,11 +119,7 @@ export class BookingsService {
 
     const uniqueId = bookings[0].bookingId;
 
-    const newBookingsId = [];
-
-    for (const booking of bookings) {
-      newBookingsId.push(booking.bookingId);
-    }
+    const newBookingsId = bookings.map((booking) => booking.bookingId);
 
     const bookingsWithRecurringId = await getConnection()
       .createQueryBuilder()
@@ -135,7 +131,7 @@ export class BookingsService {
       .returning('*')
       .execute();
 
-    for (const oneBooking of bookings) {
+    for (const oneBooking of bookingsWithRecurringId.raw) {
       const invitation = this.inviteRepository.create({
         bookingId: oneBooking.bookingId,
         userId: oneBooking.creatorId_FK,
@@ -227,7 +223,7 @@ export class BookingsService {
   async getBookingById(id: number): Promise<Booking | null> {
     const booking = await this.bookingRepository.findOne({
       where: { bookingId: id },
-      relations: ['invitedIds', 'creatorId', 'roomId'],
+      relations: ['invitations', 'creatorId', 'roomId'],
     });
     if (!booking) {
       throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
@@ -331,7 +327,7 @@ export class BookingsService {
             creatorId_FK: creator?.creatorId_FK,
           });
         const updatedBooking = await query.returning('*').execute();
-        bookings.push(updatedBooking.raw);
+        bookings.push(updatedBooking.raw[0]);
       }
     }
 
@@ -383,7 +379,7 @@ export class BookingsService {
     return updatedBooking.raw[0] as Booking;
   }
 
-  async deleteReccuringBookingById(id: string, user: any): Promise<Booking> {
+  async deleteReccuringBookingById(id: number, user: any): Promise<Booking> {
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
     }
@@ -419,7 +415,7 @@ export class BookingsService {
     return updatedBooking.raw as Booking;
   }
 
-  async getRecurringBooking(id: string): Promise<boolean> {
+  async getRecurringBooking(id: number): Promise<boolean> {
     const booking = await this.bookingRepository.findOne({
       where: { recurringId: id },
     });

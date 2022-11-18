@@ -16,8 +16,8 @@ export class Booking extends BaseEntity {
   @PrimaryGeneratedColumn()
   bookingId: number;
 
-  @Column({ nullable: true, type: 'varchar' })
-  recurringId: string;
+  @Column({ nullable: true, type: 'int' })
+  recurringId: number;
 
   @Column()
   title: string;
@@ -41,7 +41,7 @@ export class Booking extends BaseEntity {
   creatorId: number;
 
   @OneToMany(() => Invitation, (invitation) => invitation.bookingId)
-  invitedIds: Invitation;
+  invitations: Invitation[];
 
   @Column('int', { nullable: true })
   room_FK: number;

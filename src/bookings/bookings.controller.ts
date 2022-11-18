@@ -110,7 +110,7 @@ export class BookingsController {
   @Delete('recurring/:id')
   async deleteReccuringBookingById(
     @Req() req: UserRequest,
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
   ): Promise<Booking> {
     return this.bookingService.deleteReccuringBookingById(id, req.user);
   }
