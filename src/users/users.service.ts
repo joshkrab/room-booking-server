@@ -47,4 +47,22 @@ export class UsersService {
     }
     return user;
   }
+
+  async getAllUsers() {
+    return this.userRepository
+      .createQueryBuilder()
+      .orderBy('User.userId', 'ASC')
+      .select([
+        'User.userId',
+        'User.email',
+        'User.firstName',
+        'User.firstName',
+        'User.status',
+        'User.role',
+      ])
+      .where({
+        status: Status.approved,
+      })
+      .getMany();
+  }
 }
