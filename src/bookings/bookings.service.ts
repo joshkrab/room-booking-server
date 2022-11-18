@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from 'src/entities/booking.entity';
 import { Invitation } from 'src/entities/invitation.entity';
-import { Repository } from 'typeorm';
+import { getConnection, In, Repository } from 'typeorm';
 import { BookingDto } from './dto/createBooking.dto';
 import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import * as Moment from 'moment';
@@ -11,6 +11,9 @@ import { UsersService } from 'src/users/users.service';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
 import { Room } from 'src/entities/room.entity';
+import { Roles } from 'src/entities/user.entity';
+import { UpdateBookingDto } from './dto/updateBooking.dto';
+import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
 
 const moment = extendMoment(Moment);
 
@@ -35,11 +38,6 @@ export class BookingsService {
     }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
-    const isBooking = await this.bookingRepository.findOne({
-      where: {
-        title: dto.title,
-      },
-    });
 
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
@@ -47,13 +45,6 @@ export class BookingsService {
 
     if (!room) {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
-    }
-
-    if (isBooking) {
-      throw new HttpException(
-        `Meeting with this title already exists`,
-        HttpStatus.BAD_REQUEST,
-      );
     }
 
     const newBooking = await this.bookingRepository.save({
@@ -73,17 +64,12 @@ export class BookingsService {
   async addRecurringBooking(
     dto: RecurringBookingDto,
     id: number,
-  ): Promise<Booking[]> {
+  ): Promise<Booking> {
     if (new Date(dto.startDate).getTime() > new Date(dto.endDate).getTime()) {
       throw new HttpException(`Invalid date range`, HttpStatus.BAD_REQUEST);
     }
     const user = await this.userService.getUserById(id);
     const room = await this.roomRepository.findOne(dto.roomId);
-    const isBooking = await this.bookingRepository.findOne({
-      where: {
-        title: dto.title,
-      },
-    });
 
     if (!user) {
       throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
@@ -91,13 +77,6 @@ export class BookingsService {
 
     if (!room) {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
-    }
-
-    if (isBooking) {
-      throw new HttpException(
-        `Meeting with this title already exists`,
-        HttpStatus.BAD_REQUEST,
-      );
     }
 
     const startDay = moment(dto.startDate, 'YYYY-MM-DD');
@@ -138,11 +117,25 @@ export class BookingsService {
     }
     await this.bookingRepository.save(bookings);
 
-    const currentBookings = await this.bookingRepository.find({
-      where: { title: dto.title },
-    });
+    const uniqueId = bookings[0].bookingId;
 
-    for (const oneBooking of currentBookings) {
+    const newBookingsId = [];
+
+    for (const booking of bookings) {
+      newBookingsId.push(booking.bookingId);
+    }
+
+    const bookingsWithRecurringId = await getConnection()
+      .createQueryBuilder()
+      .update(Booking)
+      .set({
+        recurringId: uniqueId,
+      })
+      .where({ bookingId: In(newBookingsId) })
+      .returning('*')
+      .execute();
+
+    for (const oneBooking of bookings) {
       const invitation = this.inviteRepository.create({
         bookingId: oneBooking.bookingId,
         userId: oneBooking.creatorId_FK,
@@ -151,7 +144,7 @@ export class BookingsService {
     }
     await this.inviteRepository.save(invitations);
 
-    return bookings;
+    return bookingsWithRecurringId.raw;
   }
 
   async getBookingsByDate(
@@ -240,5 +233,199 @@ export class BookingsService {
       throw new HttpException('Booking not found', HttpStatus.NOT_FOUND);
     }
     return booking;
+  }
+
+  async updateBookingById(dto: UpdateBookingDto, user: any): Promise<Booking> {
+    if (!user) {
+      throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    const booking = await this.getBookingById(dto.bookingId);
+
+    if (!booking) {
+      throw new HttpException(
+        `Booking by this ID does not exist`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    const query = this.bookingRepository
+      .createQueryBuilder()
+      .update({
+        ...dto,
+      })
+      .set({
+        title: dto.title,
+        room_FK: dto.roomId,
+        description: dto.description,
+        startDateTime: dto.startDateTime,
+        endDateTime: dto.endDateTime,
+      })
+      .where({
+        bookingId: dto.bookingId,
+      });
+
+    if (user.role === Roles.user) {
+      query.andWhere({
+        creatorId_FK: user.id,
+      });
+    }
+
+    const updatedBooking = await query.returning('*').execute();
+
+    if (updatedBooking.affected === 0) {
+      throw new HttpException(
+        `You didn't create this booking`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    return updatedBooking.raw[0] as Booking;
+  }
+
+  async updateRecurringBooking(
+    dto: UpdateRecurringBookingDto,
+    user: any,
+  ): Promise<Booking[]> {
+    if (!user) {
+      throw new HttpException('User ID not found', HttpStatus.FORBIDDEN);
+    }
+
+    const creator = await this.bookingRepository.findOne({
+      where: { recurringId: dto.recurringId },
+    });
+
+    if (!creator) {
+      throw new HttpException('Creator is not found', HttpStatus.FORBIDDEN);
+    }
+
+    await this.deleteReccuringBookingById(dto.recurringId, user);
+
+    const startDay = moment(dto.startDate, 'YYYY-MM-DD');
+    const endDate = moment(dto.endDate, 'YYYY-MM-DD');
+
+    const range = moment.range(startDay, endDate);
+
+    const days = Array.from(range.by('days')).map((d) =>
+      d.format('YYYY-MM-DD'),
+    );
+    if (!days.length) {
+      throw new HttpException(`${range}`, HttpStatus.BAD_REQUEST);
+    }
+
+    const bookings = [];
+    const invitations = [];
+
+    for (const day of days) {
+      if (dto.daysOfWeek.includes(new Date(day).getDay())) {
+        const query = this.bookingRepository
+          .createQueryBuilder()
+          .insert()
+          .values({
+            recurringId: dto.recurringId,
+            title: dto.title,
+            description: dto.description,
+            startDateTime: `${day}T${dto.startTime}`,
+            endDateTime: `${day}T${dto.endTime}`,
+            isRecurring: true,
+            room_FK: dto.roomId,
+            creatorId_FK: creator?.creatorId_FK,
+          });
+        const updatedBooking = await query.returning('*').execute();
+        bookings.push(updatedBooking.raw);
+      }
+    }
+
+    for (const oneBooking of bookings) {
+      const invitation = this.inviteRepository.create({
+        bookingId: oneBooking.bookingId,
+        userId: oneBooking.creatorId_FK,
+      });
+      invitations.push(invitation);
+    }
+    await this.inviteRepository.save(invitations);
+
+    return bookings;
+  }
+
+  async deleteBookingById(id: number, user: any): Promise<Booking> {
+    if (!user) {
+      throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    const booking = await this.getBookingById(id);
+
+    if (!booking) {
+      throw new HttpException(
+        `Booking by this ID does not exist`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    const query = this.bookingRepository
+      .createQueryBuilder()
+      .delete()
+      .where({ bookingId: id });
+
+    if (user.role === Roles.user) {
+      query.andWhere({
+        creatorId_FK: user.id,
+      });
+    }
+
+    const updatedBooking = await query.returning('*').execute();
+
+    if (updatedBooking.affected === 0) {
+      throw new HttpException(
+        `You didn't create this booking`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    return updatedBooking.raw[0] as Booking;
+  }
+
+  async deleteReccuringBookingById(id: string, user: any): Promise<Booking> {
+    if (!user) {
+      throw new HttpException(`User ID not found`, HttpStatus.FORBIDDEN);
+    }
+
+    const booking = await this.getRecurringBooking(id);
+
+    if (!booking) {
+      throw new HttpException(
+        `Booking by this ID does not exist`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    const query = this.bookingRepository
+      .createQueryBuilder()
+      .delete()
+      .where({ recurringId: id });
+
+    if (user.role === Roles.user) {
+      query.andWhere({
+        creatorId_FK: user.id,
+      });
+    }
+
+    const updatedBooking = await query.returning('*').execute();
+
+    if (updatedBooking.affected === 0) {
+      throw new HttpException(
+        `You didn't create this booking`,
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    return updatedBooking.raw as Booking;
+  }
+
+  async getRecurringBooking(id: string): Promise<boolean> {
+    const booking = await this.bookingRepository.findOne({
+      where: { recurringId: id },
+    });
+
+    if (!booking) {
+      return false;
+    } else return true;
   }
 }
