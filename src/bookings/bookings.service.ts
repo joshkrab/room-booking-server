@@ -119,11 +119,7 @@ export class BookingsService {
 
     const uniqueId = bookings[0].bookingId;
 
-    const newBookingsId = [];
-
-    for (const booking of bookings) {
-      newBookingsId.push(booking.bookingId);
-    }
+    const newBookingsId = bookings.map((booking) => booking.bookingId);
 
     const bookingsWithRecurringId = await getConnection()
       .createQueryBuilder()
@@ -135,7 +131,7 @@ export class BookingsService {
       .returning('*')
       .execute();
 
-    for (const oneBooking of bookings) {
+    for (const oneBooking of bookingsWithRecurringId.raw) {
       const invitation = this.inviteRepository.create({
         bookingId: oneBooking.bookingId,
         userId: oneBooking.creatorId_FK,
@@ -331,7 +327,7 @@ export class BookingsService {
             creatorId_FK: creator?.creatorId_FK,
           });
         const updatedBooking = await query.returning('*').execute();
-        bookings.push(updatedBooking.raw);
+        bookings.push(updatedBooking.raw[0]);
       }
     }
 
