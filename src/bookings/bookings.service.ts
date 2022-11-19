@@ -62,7 +62,7 @@ export class BookingsService {
     await this.bookingRepository.save(newBooking);
 
     const invitations = [];
-    const usersIds = dto.invitations;
+    const usersIds = [...dto.invitations];
     usersIds.push(user.userId);
 
     if (dto.invitations.length) {
@@ -75,7 +75,7 @@ export class BookingsService {
       }
     }
     await this.inviteRepository.save(invitations);
-    const users = await this.userRepository.findByIds(usersIds);
+    const users = await this.userRepository.findByIds(dto.invitations);
     await this.mailService.sendInviteEmail(users, [newBooking]);
 
     return newBooking;
@@ -119,7 +119,7 @@ export class BookingsService {
 
     const bookings = [];
     const invitations = [];
-    const usersIds = dto.invitations;
+    const usersIds = [...dto.invitations];
     usersIds.push(user.userId);
 
     for (const day of days) {
@@ -163,7 +163,7 @@ export class BookingsService {
       }
     }
     await this.inviteRepository.save(invitations);
-    const users = await this.userRepository.findByIds(usersIds);
+    const users = await this.userRepository.findByIds(dto.invitations);
     await this.mailService.sendInviteEmail(users, bookings);
 
     return bookingsWithRecurringId.raw;
