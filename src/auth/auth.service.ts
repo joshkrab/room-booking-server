@@ -36,6 +36,12 @@ export class AuthService {
     if (!user) {
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
     }
+    if (user.status === 'approved') {
+      throw new HttpException(
+        'User with this email ia already registered',
+        HttpStatus.CONFLICT,
+      );
+    }
     user = await this.userService.changeUser(UserDto);
     return this.generateToken(<User>user);
   }

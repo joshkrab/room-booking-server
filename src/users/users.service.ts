@@ -57,7 +57,6 @@ export class UsersService {
         'User.email',
         'User.firstName',
         'User.firstName',
-        'User.status',
         'User.role',
       ])
       .where({
