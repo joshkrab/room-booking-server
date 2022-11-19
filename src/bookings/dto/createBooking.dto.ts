@@ -1,4 +1,12 @@
-import { IsInt, IsNotEmpty, IsString, Length } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Length,
+} from 'class-validator';
 
 export class BookingDto {
   @IsNotEmpty()
@@ -22,4 +30,10 @@ export class BookingDto {
   endDateTime: string;
 
   isRecurring: boolean;
+
+  @IsNotEmpty()
+  @IsArray()
+  @ArrayUnique()
+  @IsNumber({}, { each: true })
+  invitations: number[];
 }

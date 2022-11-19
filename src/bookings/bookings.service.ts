@@ -11,9 +11,10 @@ import { UsersService } from 'src/users/users.service';
 import { DatePeriodBookingsDto } from './dto/datePeriodBookingsdto';
 import { UserBookingsDto } from './dto/userBookings.dto';
 import { Room } from 'src/entities/room.entity';
-import { Roles } from 'src/entities/user.entity';
+import { Roles, User } from 'src/entities/user.entity';
 import { UpdateBookingDto } from './dto/updateBooking.dto';
 import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
+import { MailService } from 'src/mail/mail.service';
 
 const moment = extendMoment(Moment);
 
@@ -26,7 +27,10 @@ export class BookingsService {
     private inviteRepository: Repository<Invitation>,
     @InjectRepository(Room)
     private roomRepository: Repository<Room>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private userService: UsersService,
+    private mailService: MailService,
   ) {}
 
   async addBooking(dto: BookingDto, id: number): Promise<Booking> {
@@ -47,16 +51,32 @@ export class BookingsService {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
     }
 
-    const newBooking = await this.bookingRepository.save({
-      ...dto,
-      creatorId_FK: user.userId,
+    const newBooking = this.bookingRepository.create({
+      title: dto.title,
+      description: dto.description,
       room_FK: dto.roomId,
+      startDateTime: dto.startDateTime,
+      endDateTime: dto.endDateTime,
+      creatorId_FK: user.userId,
     });
+    await this.bookingRepository.save(newBooking);
 
-    await this.inviteRepository.save({
-      bookingId: newBooking.bookingId,
-      userId: newBooking.creatorId_FK,
-    });
+    const invitations = [];
+    const usersIds = [...dto.invitations];
+    usersIds.push(user.userId);
+
+    if (dto.invitations.length) {
+      for (const userId of usersIds) {
+        const invitation = this.inviteRepository.create({
+          bookingId: newBooking.bookingId,
+          userId: userId,
+        });
+        invitations.push(invitation);
+      }
+    }
+    await this.inviteRepository.save(invitations);
+    const users = await this.userRepository.findByIds(dto.invitations);
+    await this.mailService.sendInviteEmail(users, [newBooking]);
 
     return newBooking;
   }
@@ -99,6 +119,8 @@ export class BookingsService {
 
     const bookings = [];
     const invitations = [];
+    const usersIds = [...dto.invitations];
+    usersIds.push(user.userId);
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -132,13 +154,17 @@ export class BookingsService {
       .execute();
 
     for (const oneBooking of bookingsWithRecurringId.raw) {
-      const invitation = this.inviteRepository.create({
-        bookingId: oneBooking.bookingId,
-        userId: oneBooking.creatorId_FK,
-      });
-      invitations.push(invitation);
+      for (const userId of usersIds) {
+        const invitation = this.inviteRepository.create({
+          bookingId: oneBooking.bookingId,
+          userId: userId,
+        });
+        invitations.push(invitation);
+      }
     }
     await this.inviteRepository.save(invitations);
+    const users = await this.userRepository.findByIds(dto.invitations);
+    await this.mailService.sendInviteEmail(users, bookings);
 
     return bookingsWithRecurringId.raw;
   }

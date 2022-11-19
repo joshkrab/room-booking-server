@@ -13,9 +13,16 @@ import { InvitationsService } from 'src/invitations/invitations.service';
 import { InvitationsController } from 'src/invitations/invitations.controller';
 import { InvitationsModule } from 'src/invitations/invitations.module';
 import { Room } from 'src/entities/room.entity';
+import { MailService } from 'src/mail/mail.service';
 
 @Module({
-  providers: [BookingsService, UsersService, InvitationsService, JwtService],
+  providers: [
+    BookingsService,
+    UsersService,
+    MailService,
+    InvitationsService,
+    JwtService,
+  ],
   controllers: [BookingsController, UsersController, InvitationsController],
   imports: [
     TypeOrmModule.forFeature([Booking, User, Invitation, Room]),

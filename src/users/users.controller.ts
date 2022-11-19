@@ -29,4 +29,10 @@ export class UsersController {
   async getUserById(@Param('id', ParseIntPipe) id: number) {
     return this.userService.getUserById(id);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  async getAllUsers() {
+    return this.userService.getAllUsers();
+  }
 }
