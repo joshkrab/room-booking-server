@@ -35,23 +35,29 @@ export class MailService {
   }
 
   async sendInviteEmail(users: User[], bookings: Booking[]) {
+    const schedule: any[] = [];
     for (const booking of bookings) {
-      const title = booking.title;
-      const start = booking.startDateTime;
-      for (const user of users) {
-        const userName = user.firstName;
-        const email = user.email;
-        await this.mailerService.sendMail({
-          to: email,
-          subject: 'Invitation to a meeting!',
-          template: './inviteUser',
-          context: {
-            title,
-            start,
-            userName,
-          },
-        });
-      }
+      schedule.push({
+        start: booking.startDateTime,
+        end: booking.endDateTime,
+      });
+    }
+    const title = bookings[0].title;
+    const scheduleStrind = schedule.map((i) => JSON.stringify(i)).toString();
+
+    for (const user of users) {
+      const userName = user.firstName;
+      const email = user.email;
+      await this.mailerService.sendMail({
+        to: email,
+        subject: 'Invitation to a meeting!',
+        template: './inviteUser',
+        context: {
+          title,
+          scheduleStrind,
+          userName,
+        },
+      });
     }
   }
 }
