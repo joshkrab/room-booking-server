@@ -35,7 +35,7 @@ export class BookingsController {
   @UseGuards(AuthGuardPayload)
   @Get()
   async getBookingsByDate(
-    @Query('roomId', ParseIntPipe) roomId: number,
+    @Query('roomId') roomId: string,
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<DatePeriodBookingsDto> {
