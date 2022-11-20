@@ -15,6 +15,7 @@ import { Roles, User } from 'src/entities/user.entity';
 import { UpdateBookingDto } from './dto/updateBooking.dto';
 import { UpdateRecurringBookingDto } from './dto/updateRecurringBooking.dto';
 import { MailService } from 'src/mail/mail.service';
+import { isNumber } from 'class-validator';
 
 const moment = extendMoment(Moment);
 
@@ -170,16 +171,29 @@ export class BookingsService {
   }
 
   async getBookingsByDate(
-    roomId: number,
+    roomId: string,
     startDate: string,
     endDate: string,
   ): Promise<DatePeriodBookingsDto> {
-    const query = await this.bookingRepository
-      .createQueryBuilder('bookings')
-      .where('bookings.startDateTime >= :start', { start: startDate })
-      .andWhere('bookings.startDateTime <= :end', { end: endDate })
-      .andWhere('bookings.room_FK = :room', { room: roomId })
-      .getMany();
+    let query;
+    if (isNumber(Number(roomId))) {
+      query = await this.bookingRepository
+        .createQueryBuilder('bookings')
+        .where('bookings.startDateTime >= :start', { start: startDate })
+        .andWhere('bookings.startDateTime <= :end', { end: endDate })
+        .andWhere('bookings.room_FK = :room', { room: roomId })
+        .getMany();
+    } else if (roomId === '*') {
+      query = await this.bookingRepository
+        .createQueryBuilder('bookings')
+        .where('bookings.startDateTime >= :start', { start: startDate })
+        .andWhere('bookings.startDateTime <= :end', { end: endDate })
+        .getMany();
+    } else
+      throw new HttpException(
+        'Query parameter is incorrect',
+        HttpStatus.NOT_FOUND,
+      );
 
     return {
       period: {
