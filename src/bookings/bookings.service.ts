@@ -76,7 +76,7 @@ export class BookingsService {
     if (existingBookings.length) {
       throw new HttpException(
         `Booking already exist for start time ${dto.startDateTime} and end time ${dto.endDateTime}`,
-        HttpStatus.BAD_REQUEST
+        HttpStatus.BAD_REQUEST,
       );
     }
 
@@ -167,11 +167,11 @@ export class BookingsService {
             },
           ],
         });
-      
+
         if (existingBookings.length) {
           throw new HttpException(
             `Booking already exist for start time ${`${day}T${dto.startTime}`} and end time ${`${day}T${dto.endTime}`}`,
-            HttpStatus.BAD_REQUEST
+            HttpStatus.BAD_REQUEST,
           );
         }
 
