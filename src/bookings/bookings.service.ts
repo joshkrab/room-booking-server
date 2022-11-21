@@ -287,9 +287,7 @@ export class BookingsService {
 
     const query = this.bookingRepository
       .createQueryBuilder()
-      .update({
-        ...dto,
-      })
+      .update()
       .set({
         title: dto.title,
         room_FK: dto.roomId,
@@ -315,6 +313,26 @@ export class BookingsService {
         HttpStatus.FORBIDDEN,
       );
     }
+
+    this.inviteRepository
+      .createQueryBuilder()
+      .delete()
+      .where({ bookingId: dto.bookingId })
+      .execute();
+
+    const invitations = [];
+    const usersIds = [...dto.invitations];
+    usersIds.push(user.id);
+
+    for (const userId of usersIds) {
+      const invitation = this.inviteRepository.create({
+        bookingId: dto.bookingId,
+        userId: userId,
+      });
+      invitations.push(invitation);
+    }
+    await this.inviteRepository.save(invitations);
+
     return updatedBooking.raw[0] as Booking;
   }
 
@@ -350,6 +368,8 @@ export class BookingsService {
 
     const bookings = [];
     const invitations = [];
+    const usersIds = [...dto.invitations];
+    usersIds.push(user.id);
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -372,11 +392,13 @@ export class BookingsService {
     }
 
     for (const oneBooking of bookings) {
-      const invitation = this.inviteRepository.create({
-        bookingId: oneBooking.bookingId,
-        userId: oneBooking.creatorId_FK,
-      });
-      invitations.push(invitation);
+      for (const userId of usersIds) {
+        const invitation = this.inviteRepository.create({
+          bookingId: oneBooking.bookingId,
+          userId: userId,
+        });
+        invitations.push(invitation);
+      }
     }
     await this.inviteRepository.save(invitations);
 
