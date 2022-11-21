@@ -2,7 +2,13 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Booking } from 'src/entities/booking.entity';
 import { Invitation } from 'src/entities/invitation.entity';
-import { getConnection, In, Repository } from 'typeorm';
+import {
+  getConnection,
+  In,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
 import { BookingDto } from './dto/createBooking.dto';
 import { RecurringBookingDto } from './dto/createRecurringBooking.dto';
 import * as Moment from 'moment';
@@ -50,6 +56,28 @@ export class BookingsService {
 
     if (!room) {
       throw new HttpException(`Room not found`, HttpStatus.BAD_REQUEST);
+    }
+
+    const existingBookings = await this.bookingRepository.find({
+      where: [
+        {
+          room_FK: dto.roomId,
+          startDateTime: LessThanOrEqual(dto.startDateTime),
+          endDateTime: MoreThanOrEqual(dto.startDateTime),
+        },
+        {
+          room_FK: dto.roomId,
+          startDateTime: LessThanOrEqual(dto.endDateTime),
+          endDateTime: MoreThanOrEqual(dto.endDateTime),
+        },
+      ],
+    });
+
+    if (existingBookings.length) {
+      throw new HttpException(
+        `Booking already exist for start time ${dto.startDateTime} and end time ${dto.endDateTime}`,
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     const newBooking = this.bookingRepository.create({
@@ -125,6 +153,28 @@ export class BookingsService {
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
+        const existingBookings = await this.bookingRepository.find({
+          where: [
+            {
+              room_FK: dto.roomId,
+              startDateTime: LessThanOrEqual(`${day}T${dto.startTime}`),
+              endDateTime: MoreThanOrEqual(`${day}T${dto.startTime}`),
+            },
+            {
+              room_FK: dto.roomId,
+              startDateTime: LessThanOrEqual(`${day}T${dto.endTime}`),
+              endDateTime: MoreThanOrEqual(`${day}T${dto.endTime}`),
+            },
+          ],
+        });
+
+        if (existingBookings.length) {
+          throw new HttpException(
+            `Booking already exist for start time ${`${day}T${dto.startTime}`} and end time ${`${day}T${dto.endTime}`}`,
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
         const booking = this.bookingRepository.create({
           title: dto.title,
           description: dto.description,
