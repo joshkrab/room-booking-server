@@ -59,4 +59,10 @@ export class UpdateRecurringBookingDto {
     message: `Each value in daysOfWeek must be a valid: [0,1,2,3,4,5,6]`,
   })
   daysOfWeek: Days[];
+
+  @IsNotEmpty()
+  @IsArray()
+  @ArrayUnique()
+  @IsNumber({}, { each: true })
+  invitations: number[];
 }
