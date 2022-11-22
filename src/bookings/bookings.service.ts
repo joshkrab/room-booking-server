@@ -7,6 +7,7 @@ import {
   In,
   LessThanOrEqual,
   MoreThanOrEqual,
+  Not,
   Repository,
 } from 'typeorm';
 import { BookingDto } from './dto/createBooking.dto';
@@ -335,6 +336,30 @@ export class BookingsService {
       );
     }
 
+    const existingBookings = await this.bookingRepository.find({
+      where: [
+        {
+          bookingId: Not(dto.bookingId),
+          room_FK: dto.roomId,
+          startDateTime: LessThanOrEqual(dto.startDateTime),
+          endDateTime: MoreThanOrEqual(dto.startDateTime),
+        },
+        {
+          bookingId: Not(dto.bookingId),
+          room_FK: dto.roomId,
+          startDateTime: LessThanOrEqual(dto.endDateTime),
+          endDateTime: MoreThanOrEqual(dto.endDateTime),
+        },
+      ],
+    });
+
+    if (existingBookings.length) {
+      throw new HttpException(
+        `Booking already exist for start time ${dto.startDateTime} and end time ${dto.endDateTime}`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const query = this.bookingRepository
       .createQueryBuilder()
       .update()
@@ -423,6 +448,30 @@ export class BookingsService {
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
+        const existingBookings = await this.bookingRepository.find({
+          where: [
+            {
+              recurringId: Not(dto.recurringId),
+              room_FK: dto.roomId,
+              startDateTime: LessThanOrEqual(`${day}T${dto.startTime}`),
+              endDateTime: MoreThanOrEqual(`${day}T${dto.startTime}`),
+            },
+            {
+              recurringId: Not(dto.recurringId),
+              room_FK: dto.roomId,
+              startDateTime: LessThanOrEqual(`${day}T${dto.endTime}`),
+              endDateTime: MoreThanOrEqual(`${day}T${dto.endTime}`),
+            },
+          ],
+        });
+
+        if (existingBookings.length) {
+          throw new HttpException(
+            `Booking already exist for start time ${`${day}T${dto.startTime}`} and end time ${`${day}T${dto.endTime}`}`,
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
         const query = this.bookingRepository
           .createQueryBuilder()
           .insert()
