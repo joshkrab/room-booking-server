@@ -4,6 +4,7 @@ import {
   ManyToOne,
   JoinColumn,
   BaseEntity,
+  Column,
 } from 'typeorm';
 import { Booking } from './booking.entity';
 import { User } from './user.entity';
@@ -19,6 +20,8 @@ export class Invitation extends BaseEntity {
   @JoinColumn({ name: 'bookingId_FK' })
   bookingId: number;
 
+  @Column('int', { nullable: true })
+  invitedId_FK: number;
   @ManyToOne(() => User, (user) => user.invitations, {
     onDelete: 'CASCADE',
   })

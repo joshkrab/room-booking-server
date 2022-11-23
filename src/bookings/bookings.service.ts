@@ -184,6 +184,7 @@ export class BookingsService {
           isRecurring: true,
           creatorId_FK: id,
           room_FK: dto.roomId,
+          daysOfWeek: dto.daysOfWeek,
         });
 
         bookings.push(booking);
@@ -230,6 +231,7 @@ export class BookingsService {
     if (isNumber(Number(roomId))) {
       query = await this.bookingRepository
         .createQueryBuilder('bookings')
+        .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
         .andWhere('bookings.startDateTime <= :end', { end: endDate })
         .andWhere('bookings.room_FK = :room', { room: roomId })
@@ -237,6 +239,7 @@ export class BookingsService {
     } else if (roomId === '*') {
       query = await this.bookingRepository
         .createQueryBuilder('bookings')
+        .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
         .andWhere('bookings.startDateTime <= :end', { end: endDate })
         .getMany();
@@ -272,6 +275,7 @@ export class BookingsService {
         'bookings.creatorId_FK',
         'bookings.room_FK',
       ])
+      .leftJoinAndSelect('bookings.invitations', 'invited')
       .innerJoin(
         'invitations',
         'invitations',
@@ -285,16 +289,7 @@ export class BookingsService {
 
     const totalCount = await this.bookingRepository
       .createQueryBuilder('bookings')
-      .select([
-        'bookings.bookingId',
-        'bookings.title',
-        'bookings.description',
-        'bookings.startDateTime',
-        'bookings.endDateTime',
-        'bookings.isRecurring',
-        'bookings.creatorId_FK',
-        'bookings.room_FK',
-      ])
+      .select(['bookings.bookingId'])
       .innerJoin(
         'invitations',
         'invitations',
