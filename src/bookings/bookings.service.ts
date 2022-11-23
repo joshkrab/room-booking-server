@@ -93,13 +93,13 @@ export class BookingsService {
 
     const invitations = [];
     const usersIds = [...dto.invitations];
-    usersIds.push(user.userId);
+    //usersIds.push(user.userId);
 
     if (dto.invitations.length) {
       for (const userId of usersIds) {
         const invitation = this.inviteRepository.create({
           bookingId: newBooking.bookingId,
-          userId: userId,
+          invitedId_FK: userId,
         });
         invitations.push(invitation);
       }
@@ -150,7 +150,7 @@ export class BookingsService {
     const bookings = [];
     const invitations = [];
     const usersIds = [...dto.invitations];
-    usersIds.push(user.userId);
+    //usersIds.push(user.userId);
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -210,7 +210,7 @@ export class BookingsService {
       for (const userId of usersIds) {
         const invitation = this.inviteRepository.create({
           bookingId: oneBooking.bookingId,
-          userId: userId,
+          invitedId_FK: userId,
         });
         invitations.push(invitation);
       }
@@ -231,6 +231,17 @@ export class BookingsService {
     if (isNumber(Number(roomId))) {
       query = await this.bookingRepository
         .createQueryBuilder('bookings')
+        .select([
+          'bookings.bookingId',
+          'bookings.title',
+          'bookings.description',
+          'bookings.startDateTime',
+          'bookings.endDateTime',
+          'bookings.isRecurring',
+          'bookings.creatorId_FK',
+          'bookings.room_FK',
+          'bookings.daysOfWeek',
+        ])
         .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
         .andWhere('bookings.startDateTime <= :end', { end: endDate })
@@ -239,9 +250,21 @@ export class BookingsService {
     } else if (roomId === '*') {
       query = await this.bookingRepository
         .createQueryBuilder('bookings')
+        .select([
+          'bookings.bookingId',
+          'bookings.title',
+          'bookings.description',
+          'bookings.startDateTime',
+          'bookings.endDateTime',
+          'bookings.isRecurring',
+          'bookings.creatorId_FK',
+          'bookings.room_FK',
+          'bookings.daysOfWeek',
+        ])
         .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
         .andWhere('bookings.startDateTime <= :end', { end: endDate })
+        .orderBy('bookings.startDateTime')
         .getMany();
     } else
       throw new HttpException(
@@ -274,6 +297,7 @@ export class BookingsService {
         'bookings.isRecurring',
         'bookings.creatorId_FK',
         'bookings.room_FK',
+        'bookings.daysOfWeek',
       ])
       .leftJoinAndSelect('bookings.invitations', 'invited')
       .innerJoin(
@@ -281,7 +305,10 @@ export class BookingsService {
         'invitations',
         'invitations.bookingId_FK = bookings.bookingId',
       )
-      .where('invitations.invitedId_FK = :id', { id: id })
+      .where('invitations.invitedId_FK = :id OR bookings.creatorId_FK = :id', {
+        id: id,
+      })
+      //.andWhere('bookings.creatorId_FK = :id', { id: id })
       .orderBy('bookings.startDateTime')
       .skip((page - 1) * limit)
       .take(limit)
@@ -289,13 +316,26 @@ export class BookingsService {
 
     const totalCount = await this.bookingRepository
       .createQueryBuilder('bookings')
-      .select(['bookings.bookingId'])
+      .select([
+        'bookings.bookingId',
+        'bookings.title',
+        'bookings.description',
+        'bookings.startDateTime',
+        'bookings.endDateTime',
+        'bookings.isRecurring',
+        'bookings.creatorId_FK',
+        'bookings.room_FK',
+        'bookings.daysOfWeek',
+      ])
       .innerJoin(
         'invitations',
         'invitations',
         'invitations.bookingId_FK = bookings.bookingId',
       )
-      .where('invitations.invitedId_FK = :id', { id: id })
+      .where('invitations.invitedId_FK = :id OR bookings.creatorId_FK = :id', {
+        id: id,
+      })
+      //.andWhere('bookings.creatorId_FK = :id', { id: id })
       .getCount();
 
     return {
@@ -392,12 +432,12 @@ export class BookingsService {
 
     const invitations = [];
     const usersIds = [...dto.invitations];
-    usersIds.push(user.id);
+    //usersIds.push(user.id);
 
     for (const userId of usersIds) {
       const invitation = this.inviteRepository.create({
         bookingId: dto.bookingId,
-        userId: userId,
+        invitedId_FK: userId,
       });
       invitations.push(invitation);
     }
@@ -439,7 +479,7 @@ export class BookingsService {
     const bookings = [];
     const invitations = [];
     const usersIds = [...dto.invitations];
-    usersIds.push(user.id);
+    //usersIds.push(user.id);
 
     for (const day of days) {
       if (dto.daysOfWeek.includes(new Date(day).getDay())) {
@@ -489,7 +529,7 @@ export class BookingsService {
       for (const userId of usersIds) {
         const invitation = this.inviteRepository.create({
           bookingId: oneBooking.bookingId,
-          userId: userId,
+          invitedId_FK: userId,
         });
         invitations.push(invitation);
       }
