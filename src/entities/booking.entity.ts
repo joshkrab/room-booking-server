@@ -48,4 +48,7 @@ export class Booking extends BaseEntity {
   @ManyToOne(() => Room, (room) => room.bookings, { eager: true })
   @JoinColumn({ name: 'room_FK' })
   roomId: number;
+
+  @Column('simple-array', { nullable: true })
+  daysOfWeek: number[];
 }
