@@ -92,21 +92,24 @@ export class BookingsService {
     await this.bookingRepository.save(newBooking);
 
     const invitations = [];
-    const usersIds = [...dto.invitations];
-    //usersIds.push(user.userId);
 
     if (dto.invitations.length) {
-      for (const userId of usersIds) {
-        const invitation = this.inviteRepository.create({
-          bookingId: newBooking.bookingId,
-          invitedId_FK: userId,
-        });
-        invitations.push(invitation);
+      const usersIds = [...dto.invitations];
+      //usersIds.push(user.userId);
+
+      if (dto.invitations.length) {
+        for (const userId of usersIds) {
+          const invitation = this.inviteRepository.create({
+            bookingId: newBooking.bookingId,
+            invitedId_FK: userId,
+          });
+          invitations.push(invitation);
+        }
       }
+      await this.inviteRepository.save(invitations);
+      const users = await this.userRepository.findByIds(dto.invitations);
+      await this.mailService.sendInviteEmail(users, [newBooking]);
     }
-    await this.inviteRepository.save(invitations);
-    const users = await this.userRepository.findByIds(dto.invitations);
-    await this.mailService.sendInviteEmail(users, [newBooking]);
 
     return newBooking;
   }
@@ -302,7 +305,7 @@ export class BookingsService {
         'bookings.daysOfWeek',
       ])
       .leftJoinAndSelect('bookings.invitations', 'invited')
-      .innerJoin(
+      .leftJoin(
         'invitations',
         'invitations',
         'invitations.bookingId_FK = bookings.bookingId',
