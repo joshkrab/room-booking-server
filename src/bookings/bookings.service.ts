@@ -241,6 +241,7 @@ export class BookingsService {
           'bookings.creatorId_FK',
           'bookings.room_FK',
           'bookings.daysOfWeek',
+          'bookings.recurringId',
         ])
         .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
@@ -260,6 +261,7 @@ export class BookingsService {
           'bookings.creatorId_FK',
           'bookings.room_FK',
           'bookings.daysOfWeek',
+          'bookings.recurringId',
         ])
         .leftJoinAndSelect('bookings.invitations', 'invited')
         .where('bookings.startDateTime >= :start', { start: startDate })
@@ -308,7 +310,6 @@ export class BookingsService {
       .where('invitations.invitedId_FK = :id OR bookings.creatorId_FK = :id', {
         id: id,
       })
-      //.andWhere('bookings.creatorId_FK = :id', { id: id })
       .orderBy('bookings.startDateTime')
       .skip((page - 1) * limit)
       .take(limit)
@@ -335,7 +336,6 @@ export class BookingsService {
       .where('invitations.invitedId_FK = :id OR bookings.creatorId_FK = :id', {
         id: id,
       })
-      //.andWhere('bookings.creatorId_FK = :id', { id: id })
       .getCount();
 
     return {
