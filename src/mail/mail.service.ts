@@ -9,7 +9,7 @@ export class MailService {
   constructor(private mailerService: MailerService) {}
 
   async sendEmailVerification(user: CreateUserDto) {
-    const url = process.env.EMAIL_VERIFICATION_URL + `?email=${user.email}`;
+    const url = process.env.EMAIL_VERIFICATION_URL + `/email=${user.email}`;
 
     await this.mailerService.sendMail({
       to: user.email,
