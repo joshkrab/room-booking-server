@@ -1,73 +1,70 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Room Booking Server
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API for booking meeting rooms in offices: one-time and recurring bookings, invitations, email notifications and role-based access.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Built with NestJS, TypeScript, PostgreSQL and TypeORM.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Bookings**: one-time and recurring bookings; create, update, cancel, list all or your own
+- **Invitations**: invite colleagues to a booking
+- **Auth**: sign up, sign in with JWT, change and reset password by email
+- **Roles**: role-based access with guards; admins can create users
+- **Offices and rooms**: offices with floors, rooms and room devices
+- **Email**: Nodemailer with Handlebars templates
+- **Database**: PostgreSQL with TypeORM and migrations
 
-## Installation
+## Tech stack
 
-```bash
-$ npm install
-```
+NestJS 9 · TypeScript · PostgreSQL · TypeORM · Passport (JWT, local) · class-validator · Nodemailer · Handlebars · Jest
 
-## Running the app
+## API overview
 
-```bash
-# development
-$ npm run start
+| Method | Path | Description |
+|---|---|---|
+| POST | `/signup` | Register |
+| POST | `/signin` | Sign in, returns a JWT |
+| POST | `/auth/change-password` | Change password |
+| POST | `/auth/reset-password` | Reset password by email |
+| GET | `/bookings` | List bookings |
+| GET | `/bookings/own` | Current user's bookings |
+| GET | `/bookings/:id` | Booking details |
+| POST, PATCH | `/bookings/one-time` | Create or update a one-time booking |
+| POST, PATCH | `/bookings/recurring` | Create or update a recurring booking |
+| DELETE | `/bookings/one-time/:id`, `/bookings/recurring/:id` | Cancel a booking |
+| POST | `/invitations` | Invite users to a booking |
+| GET, POST | `/offices`, `/offices/:id` | Offices |
+| GET | `/rooms`, `/rooms/info` | Rooms |
+| GET, POST | `/users`, `/users/:id` | Users |
+| POST | `/admin/user` | Admin: create a user |
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Test
+## Getting started
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+cp .env.example .env   # fill in your values
+npm run migration:run
+npm run start:dev
 ```
 
-## Support
+The server runs on `http://localhost:5000` by default.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Environment variables
 
-## Stay in touch
+| Variable | Purpose |
+|---|---|
+| `PORT` | Server port (default 5000) |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `TYPEORM_HOST`, `TYPEORM_PORT`, `TYPEORM_USERNAME`, `TYPEORM_PASSWORD`, `TYPEORM_DATABASE` | PostgreSQL connection settings |
+| `JWTSECRET` | Secret for signing JWTs |
+| `MAIL_HOST`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP settings for outgoing email |
+| `EMAIL_VERIFICATION_URL` | Base URL for links in emails |
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## My role
 
-## License
+Team project with three developers. I wrote 95 of 136 commits (about 70%), including:
 
-Nest is [MIT licensed](LICENSE).
+- the booking module: one-time and recurring bookings
+- the data model: entities and almost all database migrations
+- the invitations module
+- authentication and user management, together with a teammate
